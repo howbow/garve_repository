@@ -1,0 +1,8 @@
+---
+const { plain } = Astro.props;
+---
+<section class:list={["band", !plain && "panel"]}>
+  <h2>Що далі</h2>
+  <p class="lead-note">Дайте відповідь на кілька запитань про вантаж і склад або перегляньте моделі з характеристиками.</p>
+  <p class="act after"><a class="btn" href="/pidbir/">Підібрати техніку</a><a class="btn line" href="/catalog/">Відкрити каталог</a></p>
+</section>

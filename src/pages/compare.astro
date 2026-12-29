@@ -44,7 +44,7 @@ import { site } from '../data/site.js';
     const data = items.map((m) => new Map([['Клас', classes[m.cls as keyof typeof classes].name], ...specsOf(m), ['Ціна', priceOf(offersOf(m.slug))]].map(([k, v]) => [same[k] ?? k, v])));
     const keys = [...new Set(data.flatMap((d) => [...d.keys()]))].filter((k) => k !== 'Ціна').concat('Ціна');
     const head = el('tr');
-    head.append(el('td'), ...items.map((m) => {
+    head.append(el('td', 'Характеристика'), ...items.map((m) => {
       const th = el('th', '', { scope: 'col' });
       const off = el('button', 'Прибрати', { type: 'button', class: 'plain', 'aria-label': `Прибрати ${m.title}` });
       off.addEventListener('click', () => { slugs = slugs.filter((s) => s !== m.slug); setCompare(slugs); draw(); });

@@ -1,0 +1,9 @@
+---
+// Таблиця з шапкою. На вузькому екрані кожен рядок стає окремим блоком із підписами колонок.
+const { head, rows, label } = Astro.props;
+const cap = (s) => s[0].toUpperCase() + s.slice(1);
+---
+<table class="data" aria-label={label}>
+  <thead><tr>{head.map((h) => <th scope="col">{h}</th>)}</tr></thead>
+  <tbody>{rows.map(([name, ...cells]) => <tr><th scope="row">{name}</th>{cells.map((c, i) => <td data-label={head[i + 1]}>{cap(c)}</td>)}</tr>)}</tbody>
+</table>

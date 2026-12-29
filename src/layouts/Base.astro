@@ -1,5 +1,6 @@
 ---
 import '@fontsource-variable/montserrat/wght.css';
+import '../styles/font.css';
 import '@fontsource/michroma/latin-400.css';
 import '../styles/global.css';
 import Logo from '../components/Logo.astro';
@@ -14,11 +15,11 @@ const links = [
   ['/catalog/', 'Каталог'],
   ['/#forklifts', 'Навантажувачі'],
   ['/#warehouse', 'Складська техніка'],
-  ['/#fuel', 'Пальне й АКБ'],
-  ['/#tasks', 'Рішення'],
+  ['/zhyvlennia/', 'Пальне й АКБ'],
+  ['/rishennia/', 'Рішення'],
   ['/pidbir/', 'Підбір'],
   ['/articles/', 'Статті'],
-  ['/#options', 'Комплектація'],
+  ['/komplektatsiia/', 'Комплектація'],
   ['/#process', 'Порядок роботи'],
   ['/#faq', 'Запитання'],
   ['/#request', 'Залишити заявку'],
@@ -40,10 +41,12 @@ const links = [
   </head>
   <body>
     <a class="skip" href="#main">До основного вмісту</a>
+    <!-- Вбудовані браузери застосунків (зокрема Telegram на iPhone) показують сторінку над липкою шапкою. Ця смуга закриває те місце. -->
+    <div class="top-cover" aria-hidden="true"></div>
     <header class="band top">
       <button class="burger" type="button" popovertarget="menu" aria-label="Відкрити меню"><i></i><i></i><i></i></button>
       <Logo />
-      <nav class="links" aria-label="Розділи сайту">{links.filter(([href]) => !['/#tasks', '/#faq', '/#options', '/#process', '/#request'].includes(href)).map(([href, text]) => <a href={href} aria-current={current(href)}>{text}</a>)}</nav>
+      <nav class="links" aria-label="Розділи сайту">{links.filter(([href]) => !['/rishennia/', '/#faq', '/komplektatsiia/', '/#process', '/#request'].includes(href)).map(([href, text]) => <a href={href} aria-current={current(href)}>{text}</a>)}</nav>
       {tel && <a class="tel" href={tel}>{site.phone}</a>}
       <a class="btn line" href="/#request">Залишити заявку</a>
     </header>

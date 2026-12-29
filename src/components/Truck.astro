@@ -62,11 +62,13 @@ const { type, ...rest } = Astro.props;
   )}
 </svg>
 <style>
-  .line { fill: none; stroke: var(--truck-dark, #161b21); stroke-linecap: round; stroke-linejoin: round; }
-  .body { fill: var(--truck, #fd5e15); }
-  .shade { fill: var(--truck-dark, #161b21); opacity: .16; }
+  .line { fill: none; stroke: var(--truck-dark, #37424c); stroke-linecap: round; stroke-linejoin: round; }
+  .body { fill: var(--truck, #dd7448); stroke: var(--truck, #dd7448); stroke-width: 6; stroke-linejoin: round; }
+  .shade { fill: var(--truck-dark, #37424c); opacity: .16; }
   .light { fill: #fff; opacity: .55; }
-  .dark, .wheel { fill: var(--truck-dark, #161b21); }
+  .dark { stroke: var(--truck-dark, #37424c); stroke-width: 2.5; stroke-linejoin: round; }
+  .box { stroke: #e3b27a; stroke-width: 4; stroke-linejoin: round; }
+  .dark, .wheel { fill: var(--truck-dark, #37424c); }
   .hub { fill: #aeb8c2; }
   .pallet { fill: #a8703a; }
   .box { fill: #e3b27a; }

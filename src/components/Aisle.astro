@@ -17,14 +17,14 @@ const tone = (rgb, z) => {
   return `rgb(${rgb.map((c, i) => Math.round(c + (fog[i] - c) * t)).join(' ')})`;
 };
 const rnd = (n) => { const s = Math.sin(n * 127.1 + seed * 311.7) * 43758.5453; return s - Math.floor(s); };
-const cartons = [[122, 88, 58], [104, 74, 50], [138, 104, 72], [74, 84, 95]];
+const cartons = [[168, 136, 106], [152, 122, 96], [182, 152, 122], [122, 136, 148]];
 const top = FLOOR + tiers * tier;
 const shapes = [];
 for (let b = bays - 1; b >= 0; b--) {
   const z1 = near + b * bay, z2 = z1 + bay;
   for (const s of [-1, 1]) {
     const X = s * half;
-    shapes.push([quad(X, FLOOR, top, z1, z2), tone([20, 25, 31], z1 + 1)]);
+    shapes.push([quad(X, FLOOR, top, z1, z2), tone([70, 82, 93], z1 + 1)]);
     for (let t = 0; t < tiers; t++) {
       const y = FLOOR + t * tier + 0.14;
       for (let k = 0; k < 2; k++) {
@@ -34,11 +34,11 @@ for (let b = bays - 1; b >= 0; b--) {
         const c = cartons[Math.floor(r * 40) % 4];
         shapes.push([quad(X, y, y + height, a, e), tone(c, a)]);
         shapes.push([quad(X, y, y + height, a, a + 0.3), tone(c.map((v) => v * 0.72), a)]);
-        shapes.push([quad(X, y + height * 0.6, y + height * 0.8, a + 0.6, a + 0.85), tone([190, 196, 200], a)]);
+        shapes.push([quad(X, y + height * 0.6, y + height * 0.8, a + 0.6, a + 0.85), tone([214, 217, 219], a)]);
       }
-      shapes.push([quad(X, y - 0.14, y, z1, z2), tone([202, 76, 20], z1 + 1)]);
+      shapes.push([quad(X, y - 0.14, y, z1, z2), tone([196, 124, 94], z1 + 1)]);
     }
-    shapes.push([quad(X, FLOOR, top + 0.1, z1, z1 + 0.11), tone([58, 72, 86], z1)]);
+    shapes.push([quad(X, FLOOR, top + 0.1, z1, z1 + 0.11), tone([104, 120, 134], z1)]);
   }
 }
 const lamps = Array.from({ length: bays }, (_, i) => near + i * bay + 1.2);
@@ -49,20 +49,20 @@ const id = `aisle-${seed}`;
     <radialGradient id={`${id}-g`} gradientUnits="userSpaceOnUse" cx={cx} cy={eye} r={w * 0.5}>
       <stop offset="0" stop-color={`rgb(${fog.map((c) => Math.min(255, c + 45)).join(' ')})`} />
       <stop offset=".25" stop-color={`rgb(${fog.join(' ')})`} />
-      <stop offset="1" stop-color="#20272e" />
+      <stop offset="1" stop-color="#5a6874" />
     </radialGradient>
     <linearGradient id={`${id}-f`} x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color={`rgb(${fog.join(' ')})`} /><stop offset="1" stop-color="#262e36" />
+      <stop offset="0" stop-color={`rgb(${fog.join(' ')})`} /><stop offset="1" stop-color="#66747f" />
     </linearGradient>
   </defs>
   <rect width={w} height={h} fill={`url(#${id}-g)`} />
   <path d={`M0 ${h}V${eye + (focal * 1.5) / far}H${w}V${h}Z`} fill={`url(#${id}-f)`} />
-  {[-1, 1].map((s) => <path d={strip(s * (half - 0.3), s * (half - 0.2), FLOOR, near, far)} fill="#fd5e15" opacity=".75" />)}
+  {[-1, 1].map((s) => <path d={strip(s * (half - 0.3), s * (half - 0.2), FLOOR, near, far)} fill="#dd7448" opacity=".45" />)}
   {lamps.map((z) => <path d={strip(-0.35, 0.35, top + 0.5, z, z + 1)} fill="#fff" opacity=".8" />)}
   {shapes.map(([d, fill]) => <path d={d} fill={fill} />)}
   {truck && (
     <g>
-      <ellipse cx={w * (tx + tw / 2)} cy={h * ty + w * tw * 0.75} rx={w * tw * 0.48} ry={w * tw * 0.035} fill="#0a0a0a" opacity=".45" />
+      <ellipse cx={w * (tx + tw / 2)} cy={h * ty + w * tw * 0.75} rx={w * tw * 0.48} ry={w * tw * 0.035} fill="#2b343c" opacity=".28" />
       <Truck type={truck} x={w * tx} y={h * ty} width={w * tw} height={w * tw * (190 / 240)} />
     </g>
   )}

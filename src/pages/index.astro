@@ -47,13 +47,13 @@ const faq = [
   </section>
 
   <section class="band kinds" id="equipment">
+    <h2>Складська техніка</h2>
     <div>
-      <h2>Складська техніка</h2>
       {categories.map((c, i) => (
         <details name="kinds" open={i === 0}>
           <summary><h3>{c.name}</h3></summary>
           <p>{c.text}</p>
-          <a href="#request" data-pick={c.slug}>Запитати<span class="sr"> про {c.name.toLowerCase()}</span></a>
+          <a class="btn line" href="#request" data-pick={c.slug}>Залишити заявку<span class="sr"> про {c.name.toLowerCase()}</span></a>
         </details>
       ))}
     </div>
@@ -63,7 +63,7 @@ const faq = [
   <section class="band" id="tasks">
     <div class="intro">
       <h2>Рішення під задачу</h2>
-      <p>Почніть із того, що відбувається на вашому складі. Оберіть схожу задачу, і відповідний вид техніки одразу з’явиться в заявці.</p>
+      <p>Оберіть схожу задачу, і відповідний вид техніки одразу з’явиться в заявці.</p>
     </div>
     <ul class="cards">
       {tasks.map(([slug, title, text], i) => (
@@ -74,10 +74,11 @@ const faq = [
               {i === 1 && <Aisle half={1.75} tiers={6} tier={1.35} eye={360} cx={430} truck={slug} tx={0.24} ty={0.3} tw={0.54} seed={5} />}
               {i === 2 && <Aisle half={2.8} tiers={2} tier={1.5} eye={250} cx={300} bays={8} fog={[176, 188, 196]} truck={slug} tx={0.22} ty={0.35} tw={0.52} seed={8} />}
               {i === 3 && <Aisle half={2.3} tiers={3} eye={290} cx={520} bays={4} fog={[186, 176, 164]} truck={slug} tx={0.2} ty={0.3} tw={0.54} seed={11} />}
-              <span class="go" aria-hidden="true"></span>
+              <span class="tag">{categories.find((c) => c.slug === slug).name}</span>
             </div>
             <h3>{title}</h3>
             <p>{text}</p>
+            <span class="go">Залишити заявку</span>
           </a>
         </li>
       ))}
@@ -98,7 +99,7 @@ const faq = [
   <section class="band" id="process">
     <h2>Етапи роботи</h2>
     <ol class="steps">
-      {steps.map(([title, text], i) => <li><b>0{i + 1}</b><div><h3>{title}</h3><p>{text}</p></div></li>)}
+      {steps.map(([title, text], i) => <li><b>{i + 1}</b><div><h3>{title}</h3><p>{text}</p></div></li>)}
     </ol>
   </section>
 
@@ -109,7 +110,7 @@ const faq = [
       <RequestForm />
     </div>
     <div class="art" aria-hidden="true">
-      <svg viewBox="0 0 178 435"><path d="M89 0v435L0 322V115zM131 58l47 74v138l-47 65z" fill="#cdd2d6" /></svg>
+      <svg viewBox="0 0 178 435"><path d="M89 0v435L0 322V115zM131 58l47 74v138l-47 65z" fill="#dcdfdf" /></svg>
       <Truck type="reach-trucks" />
     </div>
   </section>

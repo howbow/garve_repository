@@ -3,7 +3,9 @@
 // Рядок моделі: [назва, вантажопідйомність кг, найбільша висота підйому м, прохід Ast для палети 800 × 1200 вздовж м].
 // null: у документі серії немає однозначного значення, на сайті буде «уточнюється».
 // Висота підйому: найбільша зі щогл, які виробник пропонував. У конкретної машини вона залежить від її щогли.
+import { categories } from './categories.js';
 import { classes } from './classes.js';
+import { sizes } from './sizes.js';
 
 const LINDE = 'https://www.linde-mh.com/media/Datasheets/';
 const series = [
@@ -16,13 +18,13 @@ const series = [
   { brand: 'Linde', name: 'T20–T25 AP/SP, серія 1156', cls: 'platform-pallet-truck', fuels: ['electric'], source: 'https://linde-mh.co.uk/media/Datasheets/EN_ds_t20_25_ap_sp_1156_en_c_0225_view.pdf',
     rows: [['T20 AP', 2000, 0.2, 2.7], ['T25 AP', 2500, 0.2, null], ['T20 SP', 2000, 0.2, 2.73], ['T25 SP', 2500, 0.2, null]] },
   { brand: 'Jungheinrich', name: 'EJE 114–120', cls: 'electric-pallet-truck', fuels: ['electric'], source: 'https://www.jungheinrich.co.uk/products/new-forklifts/pallet-trucks/electric-pallet-trucks/eje-114-116-118-120-108226',
-    rows: [['EJE 114', 1400, 0.2, null], ['EJE 116', 1600, 0.2, null], ['EJE 118', 1800, 0.2, null], ['EJE 120', 2000, 0.2, null]] },
+    rows: [['EJE 114', 1400, 0.2, 2.25], ['EJE 116', 1600, 0.2, 2.25], ['EJE 118', 1800, 0.2, 2.25], ['EJE 120', 2000, 0.2, 2.25]] },
   { brand: 'Jungheinrich', name: 'ERE 120–225', cls: 'platform-pallet-truck', fuels: ['electric'], source: 'https://specs.lectura.de/datasheet-downloads/ere-120-125-225-230-en(074).pdf',
     rows: [['ERE 120', 2000, 0.2, null], ['ERE 125', 2500, 0.2, null], ['ERE 225', 2500, 0.2, null]] },
   { brand: 'STILL', name: 'EXU 16–22', cls: 'electric-pallet-truck', fuels: ['electric'], source: 'https://specs.lectura.de/datasheet-downloads/exu-exh-de(78c).pdf',
     rows: [['EXU 16', 1600, 0.2, 2.02], ['EXU 18', 1800, 0.2, 2.02], ['EXU 20', 2000, 0.2, 2.07], ['EXU 22', 2200, 0.2, 2.11]] },
   { brand: 'BT', name: 'Levio W', cls: 'electric-pallet-truck', fuels: ['electric'], source: 'https://www.slideshare.net/slideshow/bt-levio-brochure/37347620',
-    rows: [['Levio LWE130', 1300, 0.2, null], ['Levio LWE140', 1400, 0.2, null], ['Levio LWE160', 1600, 0.2, null], ['Levio LWE180', 1800, 0.2, null], ['Levio LWE200', 2000, 0.2, null], ['Levio LWE250', 2500, 0.2, null]] },
+    rows: [['Levio LWE130', 1300, 0.2, null], ['Levio LWE140', 1400, 0.2, 1.89], ['Levio LWE160', 1600, 0.2, 1.95], ['Levio LWE180', 1800, 0.2, 1.95], ['Levio LWE200', 2000, 0.2, 1.95], ['Levio LWE250', 2500, 0.2, 1.95]] },
 
   { brand: 'Linde', name: 'L14–L20 AP, серія 1173', cls: 'platform-stacker', fuels: ['electric'], source: LINDE + 'ds_1173_l14ap_20ap_0315_ind_b.pdf',
     rows: [['L14 AP', 1400, 5.3, 2.5], ['L16 AP', 1600, 5.3, 2.5], ['L20 AP', 2000, 4.4, 2.62]] },
@@ -57,19 +59,19 @@ const series = [
   { brand: 'Toyota', name: 'Traigo 80', cls: 'electric-4-wheel', fuels: ['electric'], source: 'https://toyota-forklifts.eu/globalassets/00-product-jumplinks/elektrostapler-neu/toyota-traigo-80_2.0-5.0t_de.pdf',
     rows: [['8FBMKT20', 2000, 6.5, 3.7], ['8FBMKT25', 2500, 6.5, 3.83], ['8FBMT25', 2500, 6.5, 3.96], ['8FBMKT30', 3000, 6.5, 3.88], ['8FBMT30', 3000, 6.5, 3.98], ['8FBMT35', 3500, 6.5, 4.01], ['8FBMT40', 4000, 6.5, 4.46], ['8FBMT45', 4500, 6.5, 4.48], ['8FBMT50', 4990, 6.5, 4.62]] },
 
-  { brand: 'Linde', name: 'H14–H20, серія 391', cls: 'engine-forklift', fuels: ['diesel', 'lpg'], source: LINDE + 'EN_ds_h14_h20_br391evo_en_h_0619.pdf',
+  { brand: 'Linde', name: 'H14–H20, серія 391', cls: 'engine-forklift', fuels: ['diesel', 'gas-petrol'], source: LINDE + 'EN_ds_h14_h20_br391evo_en_h_0619.pdf',
     rows: [['H14 D/T', 1400, null, 3.77], ['H16 D/T', 1600, null, 3.77], ['H18 D/T', 1800, null, 3.82], ['H20 D/T', 2000, null, 3.9]] },
-  { brand: 'Linde', name: 'H25–H35, серія 393', cls: 'engine-forklift', fuels: ['diesel', 'lpg'], source: 'https://www.linde-mh.es/media/Datasheets/ES_ds_393_h25_35evo_0919_es.pdf',
+  { brand: 'Linde', name: 'H25–H35, серія 393', cls: 'engine-forklift', fuels: ['diesel', 'gas-petrol'], source: 'https://www.linde-mh.es/media/Datasheets/ES_ds_393_h25_35evo_0919_es.pdf',
     rows: [['H25 D/T', 2500, 6.4, 4.27], ['H30 D/T', 3000, 6.4, 4.29], ['H35 D/T', 3500, 6.4, 4.33]] },
-  { brand: 'Linde', name: 'H40–H50 EVO', cls: 'engine-forklift', fuels: ['diesel', 'lpg'], source: 'https://www.linde-mh.co.uk/media/Datasheets/EN_ds_h40_h50_evo_en_d_1020_view.pdf',
+  { brand: 'Linde', name: 'H40–H50 EVO', cls: 'engine-forklift', fuels: ['diesel', 'gas-petrol'], source: 'https://www.linde-mh.co.uk/media/Datasheets/EN_ds_h40_h50_evo_en_d_1020_view.pdf',
     rows: [['H40 D/T', 4000, null, 4.56], ['H45 D/T', 4500, null, 4.64], ['H50 D/T', 4990, null, 4.68]] },
-  { brand: 'Jungheinrich', name: 'DFG/TFG 425–435', cls: 'engine-forklift', fuels: ['diesel', 'lpg'], source: 'https://secondowner.com/storage/attachments/dfg_tfg425_435_en(265).pdf',
+  { brand: 'Jungheinrich', name: 'DFG/TFG 425–435', cls: 'engine-forklift', fuels: ['diesel', 'gas-petrol'], source: 'https://secondowner.com/storage/attachments/dfg_tfg425_435_en(265).pdf',
     rows: [['DFG/TFG 425', 2500, null, 4.17], ['DFG/TFG 430', 3000, null, 4.29], ['DFG/TFG 435', 3500, null, 4.47]] },
-  { brand: 'STILL', name: 'RX 70-22…35', cls: 'engine-forklift', fuels: ['diesel', 'lpg'], source: 'https://secondowner.com/storage/attachments/Still_Frontstapler_RX_70_22-35_T_EN.pdf',
+  { brand: 'STILL', name: 'RX 70-22…35', cls: 'engine-forklift', fuels: ['diesel', 'gas-petrol'], source: 'https://secondowner.com/storage/attachments/Still_Frontstapler_RX_70_22-35_T_EN.pdf',
     rows: [['RX 70-22', 2200, 7.7, 4.12], ['RX 70-25', 2500, 7.7, 4.15], ['RX 70-30', 3000, 7.6, 4.24], ['RX 70-35', 3500, 7.3, 4.33]] },
-  { brand: 'Toyota', name: 'Tonero 15–35', cls: 'engine-forklift', fuels: ['diesel', 'lpg'], source: 'https://www.lectura-specs.es/datasheet-downloads/Toyota_GS_Diesel_02-8FG_02-8FDF_15-35.pdf',
+  { brand: 'Toyota', name: 'Tonero 15–35', cls: 'engine-forklift', fuels: ['diesel', 'gas-petrol'], source: 'https://www.lectura-specs.es/datasheet-downloads/Toyota_GS_Diesel_02-8FG_02-8FDF_15-35.pdf',
     rows: [['8FGF/8FDF 15', 1500, 7, 3.81], ['8FGF/8FDF 18', 1750, 7, 3.83], ['8FGKF/8FDKF 20', 2000, 7, 3.9], ['8FGF/8FDF 20', 2000, 7, 4.07], ['8FGF/8FDF 25', 2500, 7, 4.15], ['8FGF/8FDF 30', 3000, 7, 4.34], ['8FGJF/8FDJF 35', 3500, 7, 4.41]] },
-  { brand: 'Hyster', name: 'Fortens H2.0–3.5FT', cls: 'engine-forklift', fuels: ['diesel', 'lpg'], source: 'https://www.adaptalift.com.au/aalg-admin/resources/used/hyster-h2-0-3-5ftver9.pdf',
+  { brand: 'Hyster', name: 'Fortens H2.0–3.5FT', cls: 'engine-forklift', fuels: ['diesel', 'gas-petrol'], source: 'https://www.adaptalift.com.au/aalg-admin/resources/used/hyster-h2-0-3-5ftver9.pdf',
     rows: [['H2.0FT', 2000, 6, 4.02], ['H2.5FT', 2500, 6, 4.09], ['H3.0FT', 3000, 5.8, 4.16], ['H3.5FT', 3500, 5.8, 4.27]] },
 
   { brand: 'Linde', name: 'R10–R25, серія 1120', cls: 'reach-truck', fuels: ['electric'], source: LINDE + 'EN_ds_r10_r25_br1120_en_d_0315.pdf',
@@ -79,7 +81,7 @@ const series = [
   { brand: 'Jungheinrich', name: 'ETV/ETM 214–216', cls: 'reach-truck', fuels: ['electric'], source: 'https://secondowner.com/storage/attachments/etv_214_216_en(e00).pdf',
     rows: [['ETV 214', 1400, 10.7, 2.72], ['ETV 216', 1600, 10.7, 2.77], ['ETM 214', 1400, 10.7, 2.76], ['ETM 216', 1600, 10.7, 2.77]] },
   { brand: 'Jungheinrich', name: 'ETV Q20/Q25', cls: 'multi-directional-reach-truck', fuels: ['electric'], source: 'https://www.jungheinrich.co.uk/products/new-forklifts/reach-trucks/etv-q20-q25-108304',
-    rows: [['ETV Q20', 2000, 10.7, null], ['ETV Q25', 2500, 10.7, null]] },
+    rows: [['ETV Q20', 2000, 10.7, 2.79], ['ETV Q25', 2500, 10.7, 2.87]] },
   { brand: 'STILL', name: 'FM-X', cls: 'reach-truck', fuels: ['electric'], source: 'https://www.lectura-specs.nl/datasheet-downloads/fm_x_10_25_en(d8e).pdf',
     rows: [['FM-X 10', 1000, 7, 2.75], ['FM-X 10 N', 1000, 7, 2.82], ['FM-X 12', 1200, 7, 2.75], ['FM-X 12 N', 1200, 7, 2.82], ['FM-X 14', 1400, 9.8, 2.79], ['FM-X 14 N', 1400, 9.8, 2.85], ['FM-X 14 W', 1400, 9.8, 2.89], ['FM-X 17', 1700, 11.8, 2.8], ['FM-X 17 N', 1700, 11.8, 2.86], ['FM-X 17 W', 1700, 11.8, 2.91], ['FM-X 20', 2000, 13, 2.87], ['FM-X 20 N', 2000, 13, 2.95], ['FM-X 20 W', 2000, 13, 2.91], ['FM-X 22', 2200, 13, 2.94], ['FM-X 25', 2500, 12, 2.94]] },
   { brand: 'BT', name: 'Reflex RRE', cls: 'reach-truck', fuels: ['electric'], source: 'https://www.lectura-specs.es/datasheet-downloads/BT_Schubstapler_Reflex_RRE140-250_en(1ce).pdf',
@@ -89,13 +91,20 @@ const series = [
 const slugify = (text) => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 // Спершу те, чого на вторинному ринку найбільше.
-const order = ['forklifts', 'reach-trucks', 'stackers', 'pallet-trucks'];
+const order = ['electric-forklifts', 'engine-forklifts', 'reach-trucks', 'stackers', 'pallet-trucks'];
 
-export const models = series.flatMap(({ rows, name, ...s }) => rows.map(([model, load, height, aisle]) => ({
-  ...s, series: name, model, load, height, aisle,
-  slug: slugify(`${s.brand} ${model}`),
-  title: `${s.brand} ${model}`,
-  category: classes[s.cls].category,
-  places: classes[s.cls].places,
-}))).sort((a, b) => order.indexOf(a.category) - order.indexOf(b.category));
+export const models = series.flatMap(({ rows, name, ...s }) => rows.map(([model, load, height, aisle]) => {
+  const { tyres: common, lithium = false, source: sizeSource, rows: sizeRows } = sizes[`${s.brand} ${name}`];
+  const [length = null, body = null, width = null, mast = null, guard = null, battery = null, tyres = common] = sizeRows[model];
+  const [volts, capacity] = battery ? battery.split('/') : [];
+  const { category, places } = classes[s.cls];
+  return {
+    ...s, series: name, model, load, height, aisle, category, places,
+    group: categories.find((c) => c.slug === category).group,
+    size: { length, body, width, mast, guard }, tyres, sizeSource,
+    battery: battery && { volts: Number(volts), capacity: /[^\d–]/.test(capacity) ? capacity : `${capacity}\u00a0А·год`, lithium },
+    slug: slugify(`${s.brand} ${model}`),
+    title: `${s.brand} ${model}`,
+  };
+})).sort((a, b) => order.indexOf(a.category) - order.indexOf(b.category));
 export const brands = [...new Set(models.map((m) => m.brand))].sort();

@@ -10,8 +10,9 @@ const tel = dial(site.phone);
 const footerPhone = site.phoneFooter || site.phone;
 const links = [
   ['/catalog/', 'Каталог'],
-  ['/#equipment', 'Техніка'],
-  ['/#fuel', 'Пальне'],
+  ['/#forklifts', 'Навантажувачі'],
+  ['/#warehouse', 'Складська техніка'],
+  ['/#fuel', 'Пальне й АКБ'],
   ['/#tasks', 'Рішення'],
   ['/#selection', 'Підбір'],
   ['/#options', 'Комплектація'],
@@ -39,7 +40,7 @@ const links = [
     <header class="band top">
       <button class="burger" type="button" popovertarget="menu" aria-label="Відкрити меню"><i></i><i></i><i></i></button>
       <Logo />
-      <nav class="links" aria-label="Розділи сайту">{links.filter(([href]) => !['/#options', '/#process', '/#request'].includes(href)).map(([href, text]) => <a href={href}>{text}</a>)}</nav>
+      <nav class="links" aria-label="Розділи сайту">{links.filter(([href]) => !['/#selection', '/#options', '/#process', '/#request'].includes(href)).map(([href, text]) => <a href={href}>{text}</a>)}</nav>
       {tel && <a class="tel" href={tel}>{site.phone}</a>}
       <a class="btn line" href="/#request">Залишити заявку</a>
     </header>

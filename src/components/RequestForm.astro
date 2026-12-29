@@ -1,5 +1,5 @@
 ---
-import { categories } from '../data/categories.js';
+import { categories, groups } from '../data/categories.js';
 import { fuelChoices } from '../data/fuels.js';
 import { site } from '../data/site.js';
 ---
@@ -14,7 +14,7 @@ import { site } from '../data/site.js';
     <label>Вид техніки
       <select id="lead-category" name="category">
         <option value="">Допоможіть обрати</option>
-        {categories.map((c) => <option value={c.slug}>{c.name}</option>)}
+        {groups.map((g) => <optgroup label={g.name}>{categories.filter((c) => c.group === g.slug).map((c) => <option value={c.slug}>{c.name}</option>)}</optgroup>)}
       </select>
     </label>
     <label>Пальне або живлення

@@ -1,0 +1,18 @@
+---
+// Електричний навантажувач біля зарядної станції. Тимчасова ілюстрація на місці фотографії.
+import Truck from './Truck.astro';
+---
+<svg class="aisle" viewBox="-300 40 1400 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs><linearGradient id="charge-w" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eaf2f5" /><stop offset="1" stop-color="#c3d6de" /></linearGradient></defs>
+  <rect x="-300" width="1400" height="580" fill="url(#charge-w)" />
+  <path d="M-300 300h1400v150H-300z" fill="#2f7488" /><path d="M-300 294h1400v8H-300z" fill="#e8692f" />
+  <path d="M-300 450h1400v130H-300z" fill="#86a3af" /><path d="M-300 450h1400v6H-300z" fill="#5f818f" />
+  <path d="M20 520h640l40 40H-20z" fill="none" stroke="#fff" stroke-width="7" opacity=".8" />
+  <path d="M70 190h104q10 0 10 10v250H60V200q0-10 10-10z" fill="#17303b" />
+  <path d="M78 210h88v54H78z" fill="#d8eedd" /><path d="M88 224h16v26H88zM110 224h16v26h-16zM132 224h16v26h-16z" fill="#2f8f5b" />
+  <path d="M128 288 102 326h18l-8 30 32-42h-20z" fill="#ffd27a" />
+  <path d="M78 392h88M78 408h88M78 424h88" stroke="#5f818f" stroke-width="5" />
+  <path d="M184 340c60 0 20 130 80 130s40-60 80-62" fill="none" stroke="#17303b" stroke-width="9" stroke-linecap="round" />
+  <ellipse cx="455" cy="528" rx="210" ry="16" fill="#0c2a35" opacity=".28" />
+  <Truck type="electric-forklifts" x="230" y="186" width="440" height="348" />
+</svg>

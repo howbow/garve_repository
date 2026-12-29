@@ -28,19 +28,37 @@ const { type, ...rest } = Astro.props;
       <circle cx="198" cy="171" r="9" class="wheel" /><circle cx="198" cy="171" r="3" class="hub" />
     </g>
   )}
-  {type === 'forklifts' && (
+  {type === 'engine-forklifts' && (
     <g>
       <path d="M50 92 60 30M138 32l10 74" class="line" stroke-width="6" />
       <path d="M52 24h84q8 0 8 9H48q0-9 4-9z" class="dark" />
-      <path d="M72 92V66q0-7 7-7h3l5 25h22v10z" class="dark" />
+      <path d="M78 92V66q0-7 7-7h3l5 25h18v10z" class="dark" />
       <path d="M118 96l10-22M120 70l16 8" class="line" stroke-width="5" />
       <path d="M22 156v-46q0-20 20-20h36l12 26h30l8-18h14q8 0 8 8v50z" class="body" />
       <path d="M22 156v-22h128v22z" class="shade" />
-      <path d="M30 104h34v8H30z" class="light" />
+      <path d="M28 104h36v5H28zM28 113h36v5H28zM28 122h36v5H28z" class="light" />
+      <path d="M22 66h44q8 0 8 9t-8 9H22q-8 0-8-9t8-9z" class="tank" />
+      <path d="M28 65v20M58 65v20" class="line" stroke-width="3" />
       <path d="M153 10h7v156h-7zM164 10h7v156h-7zM153 10h18v7h-18z" class="dark" />
       <path d="M171 126h6v38h56v6h-62z" class="dark" />
       <circle cx="50" cy="162" r="18" class="wheel" /><circle cx="50" cy="162" r="7" class="hub" />
       <circle cx="126" cy="158" r="22" class="wheel" /><circle cx="126" cy="158" r="9" class="hub" />
+    </g>
+  )}
+  {type === 'electric-forklifts' && (
+    <g>
+      <path d="M58 82 64 30M136 32l10 74" class="line" stroke-width="6" />
+      <path d="M56 24h78q8 0 8 9H52q0-9 4-9z" class="dark" />
+      <path d="M72 88V62q0-7 7-7h3l5 23h20v10z" class="dark" />
+      <path d="M116 96l10-22M118 70l16 8" class="line" stroke-width="5" />
+      <path d="M40 158v-56q0-16 16-16h56l6 30h6l8-18h8q8 0 8 8v52z" class="body" />
+      <path d="M62 98h44v42H62z" class="cell" />
+      <path d="M88 101 73 122h10l-4 15 16-21H85z" class="bolt" />
+      <path d="M46 98h9v20h-9z" class="light" />
+      <path d="M153 10h7v156h-7zM164 10h7v156h-7zM153 10h18v7h-18z" class="dark" />
+      <path d="M171 126h6v38h56v6h-62z" class="dark" />
+      <circle cx="60" cy="166" r="14" class="wheel" /><circle cx="60" cy="166" r="5" class="hub" />
+      <circle cx="128" cy="161" r="19" class="wheel" /><circle cx="128" cy="161" r="7" class="hub" />
     </g>
   )}
   {type === 'reach-trucks' && (
@@ -70,6 +88,9 @@ const { type, ...rest } = Astro.props;
   .box { stroke: #e3b27a; stroke-width: 4; stroke-linejoin: round; }
   .dark, .wheel { fill: var(--truck-dark, #17303b); }
   .hub { fill: #c3d2d9; }
+  .tank { fill: #dfe8ec; stroke: var(--truck-dark, #17303b); stroke-width: 2.5; }
+  .cell { fill: var(--truck-dark, #17303b); }
+  .bolt { fill: #ffd27a; }
   .pallet { fill: #a8703a; }
   .box { fill: #e3b27a; }
   .boxshade { fill: #c68f55; }

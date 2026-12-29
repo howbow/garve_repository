@@ -5,11 +5,9 @@ import { site } from '../data/site.js';
 const steps = [
   ['work', 'Що робитиме машина?', '', [['stack', 'Ставити палети на стелажі'], ['move', 'Перевозити палети без підйому на стелаж'], ['unload', 'Розвантажувати транспорт'], ['', 'Ще не знаю']]],
   ['place', 'Де вона працюватиме?', '', [['indoor', 'У приміщенні'], ['outdoor', 'Надворі'], ['both', 'І там, і там'], ['', 'Ще не знаю']]],
-  ['fuel', 'Яке живлення або пальне підходить?', 'Дизель працює лише надворі. Електричній машині потрібне місце для заряджання.', [['electric', 'Електричне, АКБ'], ['diesel', 'Дизель'], ['gas-petrol', 'Газ-бензин'], ['manual', 'Ручна гідравліка, без АКБ'], ['', 'Ще не знаю']]],
   ['load', 'Скільки важить найважча палета?', 'Разом із тарою.', [['1000', 'До 1 т'], ['1500', 'До 1,5 т'], ['2000', 'До 2 т'], ['3000', 'До 3 т'], ['5000', 'До 5 т'], ['', 'Ще не знаю']]],
   ['height', 'На яку висоту піднімати вантаж?', 'Рівень верхньої балки стелажа.', [['3', 'До 3 м'], ['4.5', 'До 4,5 м'], ['6', 'До 6 м'], ['9', 'До 9 м'], ['12', 'До 12 м'], ['', 'Ще не знаю']]],
   ['aisle', 'Який найвужчий прохід?', 'Відстань між палетами, а не між стійками.', [['2.3', '2,3 м'], ['2.8', '2,8 м'], ['3', '3 м'], ['3.5', '3,5 м'], ['4', '4 м або ширше'], ['', 'Ще не знаю']]],
-  ['gate', 'Яка висота найнижчих воріт?', 'Через них машина має проїхати зі складеною щоглою.', [['2', '2 м'], ['2.2', '2,2 м'], ['2.5', '2,5 м'], ['3', '3 м'], ['4', '4 м або вище'], ['', 'Ще не знаю']]],
 ];
 ---
 <Base title={`Підбір складської техніки за кількома запитаннями | ${site.name}`} description="Кілька запитань про вантаж, стелажі та проходи, і ви побачите, які види техніки та моделі підходять.">
@@ -67,8 +65,8 @@ const steps = [
   };
   const matching = (skip = '') => {
     const q = Object.fromEntries([...params()].filter(([k]) => k !== skip));
-    const need: any = { type: kinds[answer('work')], place: q.place, fuel: q.fuel };
-    for (const k of ['load', 'height', 'aisle', 'gate']) if (q[k]) need[k] = Number(q[k]);
+    const need: any = { type: kinds[answer('work')], place: q.place };
+    for (const k of ['load', 'height', 'aisle']) if (q[k]) need[k] = Number(q[k]);
     return models.filter((m) => match(m, need).fits);
   };
 
@@ -85,13 +83,13 @@ const steps = [
     }
     // Нічого не знайдено: показуємо, яка саме умова заважає.
     if (!found.length) {
-      const words: Record<string, string> = { place: 'місця роботи', load: 'ваги', height: 'висоти', aisle: 'ширини проходу', fuel: 'живлення', gate: 'висоти воріт' };
+      const words: Record<string, string> = { place: 'місця роботи', load: 'ваги', height: 'висоти', aisle: 'ширини проходу' };
       for (const k of query.keys()) {
         const n = matching(k).length;
         if (n) { const li = el('li'); li.append(el('span', `Без умови щодо ${words[k]} підходить моделей: ${n}`)); list.append(li); }
       }
     }
-    const ask = new URLSearchParams([...query].filter(([k]) => k !== 'place' && k !== 'gate'));
+    const ask = new URLSearchParams([...query].filter(([k]) => k !== 'place'));
     const send = el('p');
     send.append(el('a', 'Надіслати ці умови в заявці', { href: `/?${ask}#request` }));
     result.replaceChildren(
@@ -102,10 +100,6 @@ const steps = [
   };
 
   const draw = (move = true) => {
-    // Ручна гідравліка буває лише там, де вантаж не ставлять на стелаж.
-    const manual = form.querySelector<HTMLInputElement>('[value=manual]')!;
-    manual.closest('label')!.hidden = ['stack', 'unload'].includes(answer('work'));
-    if (manual.closest('label')!.hidden) manual.checked = false;
     const steps = path();
     const done = at >= steps.length;
     for (const s of sets) s.hidden = s !== steps[at];

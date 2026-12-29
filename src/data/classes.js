@@ -73,6 +73,6 @@ export const classes = {
 };
 
 export const fuelNames = {
-  manual: 'Ручна гідравліка', electric: 'Електричне', diesel: 'Дизель', 'gas-petrol': 'Газ-бензин',
+  manual: 'Ручний привід', electric: 'Електричне', diesel: 'Дизель', 'gas-petrol': 'Газ-бензин',
 };
 export const placeNames = { indoor: 'у приміщенні', outdoor: 'надворі' };

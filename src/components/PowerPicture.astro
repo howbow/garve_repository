@@ -1,0 +1,35 @@
+---
+// Малюнки до карток про пальне, АКБ і зарядну станцію, у стилі решти карток розділу.
+import Charging from './Charging.astro';
+import Truck from './Truck.astro';
+const { name } = Astro.props;
+---
+{name === 'battery' ? <Charging /> : (
+  <svg class="aisle" viewBox="0 0 700 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    {name === 'diesel' && <g>
+      <path d="M-400 0h1500v420H-400z" fill="#cfe0e7" />
+      <circle cx="560" cy="90" r="38" fill="#fff" opacity=".8" />
+      <path d="M-400 250 40 190l150 45 170-65 200 70 540-50v150H-400z" fill="#9dbac5" />
+      <path d="M-400 310h1500v110H-400z" fill="#5f818f" /><path d="M-400 310h1500v6H-400z" fill="#2f7488" />
+    </g>}
+    {name === 'gas-petrol' && <g>
+      <path d="M-400 0h1500v420H-400z" fill="#2f7488" /><path d="M-400 310h1500v110H-400z" fill="#86a3af" /><path d="M-400 304h1500v8H-400z" fill="#e8692f" />
+      <path d="M86 150h130v176H86z" fill="none" stroke="#17303b" stroke-width="7" /><path d="M86 210h130M86 268h130M129 150v176M172 150v176" stroke="#17303b" stroke-width="4" />
+      <path d="M102 206q0-14 11-14t11 14v114h-22zM140 206q0-14 11-14t11 14v114h-22zM180 206q0-14 11-14t11 14v114h-22z" fill="#dfe8ec" />
+      <path d="M108 184h10v9h-10zM146 184h10v9h-10zM186 184h10v9h-10z" fill="#17303b" />
+    </g>}
+    {name === 'charger' && <g>
+      <path d="M-400 0h1500v420H-400z" fill="#dfe9ed" /><path d="M-400 340h1500v80H-400z" fill="#86a3af" />
+      <path d="M170 70h150q12 0 12 12v262H158V82q0-12 12-12z" fill="#17303b" /><path d="M180 94h130v74H180z" fill="#d8eedd" />
+      <path d="M194 112h24v38h-24zM232 112h24v38h-24zM270 112h24v38h-24z" fill="#2f8f5b" /><path d="M254 190l-40 58h26l-12 48 50-64h-30z" fill="#ffd27a" />
+      <path d="M332 260c70 0 30 70 84 70s20-128 70-128" fill="none" stroke="#17303b" stroke-width="10" stroke-linecap="round" />
+      <path d="M440 214h150v130H440z" fill="#e8692f" /><path d="M440 300h150v44H440z" fill="#17303b" opacity=".16" /><path d="M462 196h26v18h-26zM542 196h26v18h-26z" fill="#17303b" />
+      <path d="M464 252h28M478 238v28M540 252h28" stroke="#fff" stroke-width="7" stroke-linecap="round" />
+    </g>}
+    {name !== 'charger' && <><ellipse cx="400" cy="373" rx="165" ry="12" fill="#0c2a35" opacity=".28" /><Truck type="engine-forklifts" class:list={['fuel-' + name]} x="230" y="105" width="345" height="273" /></>}
+  </svg>
+)}
+<style is:global>
+  /* Балон є лише в газ-бензинової машини. */
+  .fuel-diesel .tank, .fuel-diesel .straps { display: none; }
+</style>

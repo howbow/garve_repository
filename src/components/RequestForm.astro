@@ -1,23 +1,35 @@
 ---
 import { categories } from '../data/categories.js';
+import { fuelChoices } from '../data/fuels.js';
 import { site } from '../data/site.js';
 ---
 <form id="lead" method="post" action="/api/lead">
   {site.preview && <p class="note">Сайт у розробці: заявки з цієї форми ще не приймаються.</p>}
-  <label>Ім'я<input id="lead-name" name="name" autocomplete="name" required maxlength="100" placeholder="Введіть ваше ім'я" /></label>
-  <label>Телефон<input id="lead-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required maxlength="30" placeholder="+380" /></label>
-  <label>Пошта, необов'язково<input id="lead-email" name="email" type="email" autocomplete="email" maxlength="200" placeholder="Введіть вашу пошту" /></label>
-  <label>Вид техніки
-    <select id="lead-category" name="category">
-      <option value="">Допоможіть обрати</option>
-      {categories.map((c) => <option value={c.slug}>{c.name}</option>)}
-    </select>
-  </label>
+  <div class="trio who">
+    <label>Ім'я<input id="lead-name" name="name" autocomplete="name" required maxlength="100" placeholder="Введіть ваше ім'я" /></label>
+    <label>Телефон<input id="lead-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required maxlength="30" placeholder="+380" /></label>
+    <label>Пошта<input id="lead-email" name="email" type="email" autocomplete="email" maxlength="200" placeholder="Необов'язково" /></label>
+  </div>
   <div class="pair">
+    <label>Вид техніки
+      <select id="lead-category" name="category">
+        <option value="">Допоможіть обрати</option>
+        {categories.map((c) => <option value={c.slug}>{c.name}</option>)}
+      </select>
+    </label>
+    <label>Пальне або живлення
+      <select id="lead-fuel" name="fuel">
+        <option value="">Допоможіть обрати</option>
+        {fuelChoices.map(([value, name]) => <option value={value}>{name}</option>)}
+      </select>
+    </label>
+  </div>
+  <div class="trio">
     <label>Вага, кг<input id="lead-load" name="load" type="number" inputmode="numeric" min="1" max="100000" placeholder="напр. 1500" /></label>
     <label>Висота, м<input id="lead-height" name="height" type="number" inputmode="decimal" min="0" max="50" step="any" placeholder="напр. 4,5" /></label>
+    <label>Прохід, м<input id="lead-aisle" name="aisle" type="number" inputmode="decimal" min="0" max="50" step="any" placeholder="напр. 2,8" /></label>
   </div>
-  <label>Повідомлення<textarea id="lead-comment" name="comment" rows="2" maxlength="2000" placeholder="Опишіть вантаж, проходи, приміщення"></textarea></label>
+  <label>Повідомлення<textarea id="lead-comment" name="comment" rows="2" maxlength="2000" placeholder="Вантаж, приміщення чи майданчик, кількість змін"></textarea></label>
   <div class="trap" aria-hidden="true"><label>Не заповнюйте це поле<input name="website" tabindex="-1" autocomplete="off" /></label></div>
   <label class="check"><input id="lead-consent" name="consent" type="checkbox" value="yes" required /><span>Погоджуюся на обробку моїх даних, щоб зі мною зв'язалися щодо заявки</span></label>
   <button class="btn" type="submit">Надіслати заявку</button>

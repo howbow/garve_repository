@@ -1,4 +1,5 @@
 import { categories } from '../src/data/categories.js';
+import { fuelChoices } from '../src/data/fuels.js';
 import { CrmNotConfigured } from './crm.js';
 
 const text = (form, key, max) => {
@@ -22,8 +23,10 @@ export function parseLead(form) {
     phone: text(form, 'phone', 30),
     email: text(form, 'email', 200),
     category: text(form, 'category', 50),
+    fuel: text(form, 'fuel', 50),
     load: number(form, 'load', 100000),
     height: number(form, 'height', 50),
+    aisle: number(form, 'aisle', 50),
     comment: text(form, 'comment', 2000),
   };
   const digits = lead.phone.replace(/\D/g, '').length;
@@ -32,8 +35,10 @@ export function parseLead(form) {
   if (digits < 9 || digits > 15 || /[^\d\s()+.-]/.test(lead.phone)) return { error: 'Перевірте номер телефону.' };
   if (lead.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(lead.email)) return { error: 'Перевірте адресу пошти.' };
   if (lead.category && !categories.some((c) => c.slug === lead.category)) return { error: 'Оберіть вид техніки зі списку.' };
+  if (lead.fuel && !fuelChoices.some(([value]) => value === lead.fuel)) return { error: 'Оберіть пальне або живлення зі списку.' };
   if (lead.load === undefined) return { error: 'Перевірте вагу вантажу.' };
   if (lead.height === undefined) return { error: 'Перевірте висоту підйому.' };
+  if (lead.aisle === undefined) return { error: 'Перевірте ширину проходу.' };
   if (form.get('consent') !== 'yes') return { error: 'Потрібна згода на обробку даних.' };
   return { lead };
 }

@@ -17,6 +17,6 @@ const { name } = Astro.props;
 </svg>
 <style>
   .param-icon { flex: none; width: 48px; height: 48px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-  .kg { fill: #ff9a66; stroke: none; font: 700 13px var(--font); }
-  .hot { stroke: #ff9a66; stroke-width: 2.5; }
+  .kg { fill: var(--hot, #ff9a66); stroke: none; font: 700 13px var(--font); }
+  .hot { stroke: var(--hot, #ff9a66); stroke-width: 2.5; }
 </style>

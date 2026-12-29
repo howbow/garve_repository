@@ -438,7 +438,7 @@ form .btn { justify-self: start; min-width: min(300px, 100%); }
   /* У статтях таблиці вузькі, тому лишаються таблицями й на телефоні. */
   .text thead { display: table-header-group; }
   .text tr { display: table-row; }
-  .text :is(th, td) { display: table-cell; padding: 10px 10px 10px 0; border-bottom: 1px solid var(--rule); font-size: 15px; line-height: 1.4; }
+  .text :is(th, td) { display: table-cell; padding: 10px 10px 10px 0; border-bottom: 1px solid var(--rule); font-size: 14px; line-height: 1.4; hyphens: auto; overflow-wrap: anywhere; }
   .text td::before { display: none; }
   #table thead th { overflow-wrap: anywhere; font-size: 14px; }
 }
@@ -453,3 +453,6 @@ form .btn { justify-self: start; min-width: min(300px, 100%); }
   .answers label { min-height: 52px; }
   .buy { margin-inline: -18px; padding-inline: 18px; }
 }
+/* Список марок або видів не має виходити за край екрана. */
+@media (max-width: 1160px) { .multi > div { left: auto; } }
+@media (max-width: 620px) { .field:has(.multi) { grid-column: 1 / -1; } .multi > div { left: 0; } }

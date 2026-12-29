@@ -2,18 +2,9 @@
 // Фото моделі з src/photos/<slug>.*, далі фото іншої моделі тієї ж серії, а якщо немає жодного, схематичний малюнок.
 import { Image } from 'astro:assets';
 import Truck from './Truck.astro';
-import { models } from '../data/models.js';
-import { credits } from '../data/photos.js';
+import { pictureOf } from '../data/pictures.js';
 const { item, large = false } = Astro.props;
-const files = import.meta.glob('../photos/*.{jpg,jpeg,png,webp}', { eager: true, import: 'default' });
-const photos = Object.fromEntries(Object.entries(files).map(([path, file]) => [path.split('/').pop().replace(/\.\w+$/, ''), file]));
-for (const slug of [...Object.keys(photos), ...Object.keys(credits)]) {
-  if (!models.some((m) => m.slug === slug)) throw new Error(`Фото ${slug} не відповідає жодній моделі каталогу`);
-}
-const relative = models.find((m) => m.brand === item.brand && m.series === item.series && photos[m.slug] && credits[m.slug]?.series);
-const slug = photos[item.slug] ? item.slug : relative?.slug;
-const photo = photos[slug];
-const credit = credits[slug];
+const { slug, photo, credit } = pictureOf(item);
 const other = slug !== item.slug && credit;
 const alt = credit ? credit.shows : item.title;
 const style = credit?.position === 'contain' ? `object-fit:contain;background:#fff;${other && !large ? 'object-position:90% 50%' : ''}` : credit?.position && `object-position:${credit.position}`;

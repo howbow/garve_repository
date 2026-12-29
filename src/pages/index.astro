@@ -1,6 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
 import Aisle from '../components/Aisle.astro';
+import HeroFirst from '../components/HeroFirst.astro';
+import HeroPhoto from '../components/HeroPhoto.astro';
 import Charging from '../components/Charging.astro';
 import Dock from '../components/Dock.astro';
 import Truck from '../components/Truck.astro';
@@ -116,14 +118,14 @@ const faq = [
   title={`${site.name}: навантажувачі та складська техніка`}
   description="Навантажувачі електричні, дизельні та газ-бензинові. Складська техніка: візки, штабелери, річтраки. Габарити, шини, АКБ і підбір за умовами роботи."
 >
-  <section class="hero">
-    <Aisle w={1600} h={900} cx={1060} eye={470} focal={860} half={2.6} tiers={5} bays={9} truck="reach-trucks" tw={0.32} foot={758} dx={28} seed={3} />
+  <section class:list={['hero', site.hero !== 'first' && 'with-photo']}>
+    {site.hero === 'first' ? <HeroFirst /> : <HeroPhoto />}
     <div class="band">
       <h1>Навантажувачі та складська техніка під ваші умови</h1>
       <div>
         <p>Допоможемо визначити тип і характеристики машини за вагою вантажу, висотою підйому, шириною проходів і місцем роботи.</p>
         <ul class="ways">{groups.map((g) => <li><a href={`#${g.slug}`}><b>{g.name}</b><span>{kindsOf(g.slug).map((c) => c.short).join(', ')}</span></a></li>)}</ul>
-        <a class="btn" href="#request">Залишити заявку</a>
+        <p class="actions"><a class="btn" href="#request">Залишити заявку</a><a class="btn line" href="/catalog/">Перейти до каталогу</a></p>
       </div>
     </div>
   </section>
@@ -146,8 +148,8 @@ const faq = [
         <div class="pics">{kindsOf(g.slug).map((c) => <Truck type={c.slug} />)}</div>
       </div>
       <h3 class="sub">{g.name}: порівняння характеристик</h3>
-      <table class="compare">
-        <thead><tr><td></td>{kindsOf(g.slug).map((c) => <th scope="col">{c.name}</th>)}</tr></thead>
+      <table class="compare" style={`--n: ${kindsOf(g.slug).length}`}>
+        <thead><tr><td></td>{kindsOf(g.slug).map((c) => <th scope="col"><span class="long">{c.name}</span><span class="brief" aria-hidden="true">{c.short}</span></th>)}</tr></thead>
         <tbody>
           {rows.map(([name, value]) => (
             <tr><th scope="row">{name}</th>{kindsOf(g.slug).map((c) => <td data-label={c.name}>{value(c)}</td>)}</tr>
@@ -214,12 +216,11 @@ const faq = [
   </section>
 
   <section class="band" id="selection">
-    <h2>Параметри для підбору</h2>
+    <div class="intro">
+      <h2>Параметри для підбору</h2>
+      <p>Шість параметрів визначають тип техніки та її характеристики. Перші чотири можна виміряти самостійно.</p>
+    </div>
     <div class="params">
-      <div class="lead">
-        <p>Шість параметрів визначають тип техніки та її характеристики. Перші чотири можна виміряти самостійно.</p>
-        <a class="btn line" href="#aisle-width">Як виміряти прохід</a>
-      </div>
       {params.map(([icon, title, text]) => <div><div class="param-head"><ParamIcon name={icon} /><h3>{title}</h3></div><p>{text}</p></div>)}
     </div>
   </section>
@@ -255,7 +256,7 @@ const faq = [
 
   <section class="band faq" id="faq">
     <h2>Поширені запитання</h2>
-    {faq.map(([q, a], i) => <details name="faq" id={i === faq.length - 1 ? 'aisle-width' : undefined} open={i === 0}><summary><h3>{q}</h3></summary><p>{a}</p></details>)}
+    {faq.map(([q, a], i) => <details name="faq" open={i === 0}><summary><h3>{q}</h3></summary><p>{a}</p></details>)}
   </section>
 </Base>
 

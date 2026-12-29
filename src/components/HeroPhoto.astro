@@ -1,0 +1,7 @@
+---
+// Фото першого екрана. Ліцензія вимагає вказати автора, ліцензію та зміни.
+import { Image } from 'astro:assets';
+import photo from '../images/hero.jpg';
+---
+<Image class="hero-photo" src={photo} alt="" widths={[960, 1440, 1920]} sizes="(max-width: 860px) 290vw, 100vw" loading="eager" fetchpriority="high" quality={72} />
+<small class="hero-credit">Фото: <a href="https://commons.wikimedia.org/wiki/File:Modern_warehouse_with_pallet_rack_storage_system.jpg" rel="noopener nofollow" target="_blank">Axisadman</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0" rel="noopener nofollow license" target="_blank">CC BY-SA 3.0</a>, кадровано й затемнено</small>

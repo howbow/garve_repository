@@ -1,8 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
 import Aisle from '../components/Aisle.astro';
-import HeroFirst from '../components/HeroFirst.astro';
-import HeroPhoto from '../components/HeroPhoto.astro';
 import Charging from '../components/Charging.astro';
 import Dock from '../components/Dock.astro';
 import Truck from '../components/Truck.astro';
@@ -118,8 +116,8 @@ const faq = [
   title={`${site.name}: навантажувачі та складська техніка`}
   description="Навантажувачі електричні, дизельні та газ-бензинові. Складська техніка: візки, штабелери, річтраки. Габарити, шини, АКБ і підбір за умовами роботи."
 >
-  <section class:list={['hero', site.hero !== 'first' && 'with-photo']}>
-    {site.hero === 'first' ? <HeroFirst /> : <HeroPhoto />}
+  <section class="hero">
+    <Aisle w={1600} h={900} cx={1060} eye={470} focal={860} half={2.6} tiers={5} bays={9} truck="reach-trucks" tw={0.32} foot={758} dx={28} seed={3} />
     <div class="band">
       <h1>Навантажувачі та складська техніка під ваші умови</h1>
       <div>

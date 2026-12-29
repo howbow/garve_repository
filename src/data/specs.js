@@ -6,7 +6,7 @@ const num = (value) => String(value).replace('.', ',');
 const meters = (mm) => (mm / 1000).toLocaleString('uk-UA', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const unknown = 'уточнюється';
 const mm = (value) => (value == null ? unknown : `${value.toLocaleString('uk-UA')} мм`);
-const lifts = (m) => m.category !== 'pallet-trucks';
+const lifts = (m) => !m.category.endsWith('pallet-trucks');
 
 const main = (m) => [
   ['Вантажопідйомність', `${m.load.toLocaleString('uk-UA')} кг`],
@@ -49,23 +49,3 @@ export const specsOf = (m) => [
   [m.group === 'forklifts' ? 'Тип шин' : 'Тип коліс', m.tyres ?? unknown],
   place(m),
 ];
-
-const range = (values, show) => {
-  const [a, b] = [show(Math.min(...values)), show(Math.max(...values))];
-  return a === b ? a : `${a}–${b}`;
-};
-const ahOf = (list) => list.filter((m) => !m.battery.lithium).flatMap((m) => m.battery.capacity.match(/\d+/g).map(Number));
-
-/** Габарити, шини й АКБ виду техніки за моделями каталогу. */
-export const summaryOf = (slug) => {
-  const list = models.filter((m) => m.category === slug);
-  const powered = list.filter((m) => m.battery);
-  const volts = [...new Set(powered.map((m) => m.battery.volts))].sort((a, b) => a - b);
-  return {
-    size: `${range(list.map((m) => m.size.length), meters)} × ${range(list.map((m) => m.size.width), meters)}\u00a0м`,
-    batteries: volts.map((v) => {
-      const same = powered.filter((m) => m.battery.volts === v);
-      return { volts: v, capacity: `${range(ahOf(same), String)}\u00a0А·год`, load: `${range(same.map((m) => m.load), (kg) => num(Math.round(kg / 100) / 10))} т` };
-    }),
-  };
-};

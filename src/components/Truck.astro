@@ -13,6 +13,17 @@ const { type, ...rest } = Astro.props;
       <circle cx="202" cy="170" r="10" class="wheel" /><circle cx="202" cy="170" r="3.5" class="hub" />
     </g>
   )}
+  {type === 'electric-pallet-trucks' && (
+    <g>
+      <path d="M50 96 24 58M15 64l16-12" class="line" stroke-width="7" />
+      <path d="M96 148h122q6 0 6 7v5H96z" class="dark" />
+      <path d="M38 164V102q0-12 12-12h38q10 0 10 10v64z" class="body" />
+      <path d="M38 138h60v26H38z" class="shade" />
+      <path d="M52 100h34v32H52z" class="cell" /><path d="M72 102 61 117h7l-3 12 12-16h-8z" class="bolt" />
+      <circle cx="60" cy="166" r="14" class="wheel" /><circle cx="60" cy="166" r="5" class="hub" />
+      <circle cx="204" cy="170" r="10" class="wheel" /><circle cx="204" cy="170" r="3.5" class="hub" />
+    </g>
+  )}
   {type === 'stackers' && (
     <g>
       <path d="M52 100 22 66M14 72l14-13" class="line" stroke-width="7" />
@@ -38,7 +49,7 @@ const { type, ...rest } = Astro.props;
       <path d="M22 156v-22h128v22z" class="shade" />
       <path d="M28 104h36v5H28zM28 113h36v5H28zM28 122h36v5H28z" class="light" />
       <path d="M22 66h44q8 0 8 9t-8 9H22q-8 0-8-9t8-9z" class="tank" />
-      <path d="M28 65v20M58 65v20" class="line" stroke-width="3" />
+      <path d="M28 65v20M58 65v20" class="line straps" stroke-width="3" />
       <path d="M153 10h7v156h-7zM164 10h7v156h-7zM153 10h18v7h-18z" class="dark" />
       <path d="M171 126h6v38h56v6h-62z" class="dark" />
       <circle cx="50" cy="162" r="18" class="wheel" /><circle cx="50" cy="162" r="7" class="hub" />

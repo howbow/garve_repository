@@ -1,0 +1,36 @@
+---
+import Base from '../layouts/Base.astro';
+import GuideEnd from '../components/GuideEnd.astro';
+import GuideHead from '../components/GuideHead.astro';
+import Masts from '../components/Masts.astro';
+import Table from '../components/Table.astro';
+import { agree, attachments, masts, operator, wheels } from '../data/guides.js';
+import { site } from '../data/site.js';
+---
+<Base title={`Щогла, шини, вили й навісне обладнання | ${site.name}`} description="Чим відрізняються дуплекс і триплекс, які шини чи колеса обрати, що дає навісне обладнання та що узгодити до вибору моделі.">
+  <GuideHead id="options" />
+  <section class="band">
+    <div class="mast-head">
+    <div class="intro"><h2>Щогла</h2><p>Від щогли залежить не лише висота підйому, а й те, чи пройде машина у ворота та чи зможе працювати в кузові. Вільний хід показує, наскільки піднімаються вила, поки щогла не висувається вгору.</p></div>
+    <div class="mast-pic"><Masts whole /></div>
+    </div>
+    <Table label="Види щогл" {...masts} />
+  </section>
+  <section class="band panel">
+    <div class="intro"><h2>Шини й колеса</h2><p>Матеріал добирають за підлогою. Помилка тут швидко стає помітною: машина ковзає, псує покриття або зношує колеса.</p></div>
+    <Table label="Шини й колеса" {...wheels} />
+  </section>
+  <section class="band">
+    <div class="intro"><h2>Навісне обладнання</h2><p>Воно має власну вагу й відсуває вантаж від щогли, тому допустима вага зменшується. Орієнтуйтеся на таблицю для машини разом з обладнанням.</p></div>
+    <Table label="Навісне обладнання навантажувачів" {...attachments} />
+  </section>
+  <section class="band panel">
+    <div class="intro"><h2>Робоче місце оператора</h2><p>Стосується візків і штабелерів. Що довші маршрути, то важливіше, чи йде оператор пішки.</p></div>
+    <Table label="Робоче місце оператора складської техніки" {...operator} />
+  </section>
+  <section class="band">
+    <h2>Що узгодити до вибору машини</h2>
+    <dl class="tiles">{agree.map(([t, d]) => <div><dt>{t}</dt><dd>{d}</dd></div>)}</dl>
+  </section>
+  <GuideEnd />
+</Base>

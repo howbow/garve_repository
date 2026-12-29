@@ -91,7 +91,7 @@ const series = [
 const slugify = (text) => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 // Спершу те, чого на вторинному ринку найбільше.
-const order = ['electric-forklifts', 'engine-forklifts', 'reach-trucks', 'stackers', 'pallet-trucks'];
+const order = ['electric-forklifts', 'engine-forklifts', 'reach-trucks', 'stackers', 'electric-pallet-trucks', 'pallet-trucks'];
 
 export const models = series.flatMap(({ rows, name, ...s }) => rows.map(([model, load, height, aisle]) => {
   const { tyres: common, lithium = false, source: sizeSource, rows: sizeRows } = sizes[`${s.brand} ${name}`];

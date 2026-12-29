@@ -1,0 +1,12 @@
+---
+// Заголовок сторінки з порадами й перехід між трьома такими сторінками.
+import { guides } from '../data/guides.js';
+const { id } = Astro.props;
+const own = guides.find((g) => g.id === id);
+---
+<section class="band page-head">
+  <nav class="crumbs" aria-label="Шлях"><a href="/">Головна</a></nav>
+  <h1>{own.name}</h1>
+  <p>{own.text}</p>
+  <nav class="kinds-nav" aria-label="Поради щодо вибору">{guides.map((g) => <a href={g.path} aria-current={g === own ? 'page' : undefined}>{g.name}</a>)}</nav>
+</section>

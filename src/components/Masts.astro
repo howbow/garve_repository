@@ -1,0 +1,21 @@
+---
+// Порівняння щогл: унизу складена, угорі піднята. Скільки секцій, стільки й рам.
+const kinds = [['Дуплекс', 2, 150, 250], ['Триплекс', 3, 116, 306]];
+---
+<svg class="aisle" viewBox="0 0 700 420" preserveAspectRatio={Astro.props.whole ? "xMidYMax meet" : "xMidYMid slice"} role="img" aria-label="Дволанкова й триланкова щогли у складеному та піднятому стані">
+  <rect x="-1000" width="2700" height="420" fill="#dfe9ed" /><path d="M-1000 372h2700v48h-2700z" fill="#86a3af" />
+  {kinds.map(([name, n, low, high], k) => (
+    <g transform={`translate(${k * 330 + 40} 0)`}>
+      {[[0, low], [150, high]].map(([x, h], up) => (
+        <g transform={`translate(${x} 0)`}>
+          {Array.from({ length: n }, (_, i) => {
+            const y = up ? 372 - low - ((h - low) * i) / (n - 1) : 372 - low + i * 3;
+            return <path d={`M${10 + i * 7} ${y}v${low - 4}M${62 - i * 7} ${y}v${low - 4}M${10 + i * 7} ${y + 4}H${62 - i * 7}`} fill="none" stroke={['#0e4152', '#2f7488', '#c84c18'][i]} stroke-width="6" />;
+          })}
+          <path d={`M66 ${up ? 372 - h + 60 : 330}v36h62`} fill="none" stroke="#14242c" stroke-width="8" />
+        </g>
+      ))}
+      <text x="132" y="404" text-anchor="middle" fill="#14242c" font-size="22" font-weight="600">{name}</text>
+    </g>
+  ))}
+</svg>

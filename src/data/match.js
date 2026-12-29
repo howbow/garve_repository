@@ -57,7 +57,7 @@ export function match(item, { group, type, brand, q, load, height, aisle, fuel, 
     else if (aisle < item.aisle) return no;
   }
   // Ворота: машина зі складеною щоглою має пройти. Візки не мають щогли, тож проходять завжди.
-  if (gate != null && item.category !== 'pallet-trucks') {
+  if (gate != null && !item.category.endsWith('pallet-trucks')) {
     const top = tallest(item.size);
     if (top == null) check.push('gate');
     else if (top > gate * 1000) return no;

@@ -7,29 +7,34 @@ import RequestForm from '../components/RequestForm.astro';
 import { categories } from '../data/categories.js';
 import { site } from '../data/site.js';
 
+const specNames = ['Вантажопідйомність', 'Висота підйому', 'Ширина проходу', 'Живлення'];
 const tasks = [
   {
     title: 'Приймання та розвантаження',
     text: 'Палети потрібно швидко зняти з машини й передати в зону приймання.',
     points: ['чи є рампа та яка її висота', 'вага найважчої палети', 'чи доведеться працювати надворі'],
+    slug: 'forklifts',
     types: 'вилковий навантажувач; за наявності рампи також гідравлічний візок',
   },
   {
     title: 'Зберігання на високих стелажах',
     text: 'Вантаж ставлять на верхні яруси, а проходи роблять вужчими, щоб зберігати більше на тій самій площі.',
     points: ['висота верхньої балки', 'фактична ширина проходу між палетами', 'рівність підлоги'],
+    slug: 'reach-trucks',
     types: 'річтрак',
   },
   {
     title: 'Комплектація та внутрішнє переміщення',
     text: 'Палети й замовлення постійно рухаються між зонами складу, цехом або торговим залом.',
     points: ['довжина маршруту', 'кількість переміщень за зміну', 'пороги, ухили та стики підлоги'],
+    slug: 'pallet-trucks',
     types: 'гідравлічний візок; для довгих маршрутів техніка з електроприводом',
   },
   {
     title: 'Невеликий склад зі стелажами',
     text: 'Потрібен підйом на кілька ярусів, але для великої машини бракує місця.',
     points: ['місце для розвороту', 'висота дверей і воріт', 'де техніка заряджатиметься'],
+    slug: 'stackers',
     types: 'штабелер',
   },
 ];
@@ -62,98 +67,120 @@ const faq = [
   description="Гідравлічні візки, штабелери, вилкові навантажувачі та річтраки: характеристики, відмінності й підбір за вагою вантажу, висотою підйому та шириною проходу."
 >
   <section class="hero">
-    <div>
+    <Aisle w={1600} h={900} cx={1060} eye={470} focal={860} half={2.6} tiers={5} bays={9} truck="reach-trucks" tx={0.52} ty={0.42} tw={0.32} seed={3} />
+    <div class="band">
       <h1>Складська техніка, підібрана під умови вашого складу</h1>
-      <p>Гідравлічні візки, штабелери, навантажувачі та річтраки. Допоможемо визначити тип і характеристики техніки за вагою вантажу, висотою стелажів і шириною проходів.</p>
-      <div class="actions">
+      <div>
+        <p>Гідравлічні візки, штабелери, навантажувачі та річтраки. Допоможемо визначити тип і характеристики техніки за вагою вантажу, висотою стелажів і шириною проходів.</p>
         <a class="btn" href="#request">Залишити заявку</a>
-        <a class="btn line" href="#equipment">Порівняти види техніки</a>
       </div>
     </div>
-    <Aisle w={900} h={800} cx={470} eye={400} focal={760} half={2.3} tiers={5} bays={8} truck="reach-trucks" tx={0.2} ty={0.4} tw={0.62} seed={3} />
   </section>
 
   <section class="band" id="equipment">
-    <div class="intro">
-      <h2>Види складської техніки</h2>
-      <p>Чотири основні типи закривають більшість складських операцій. Порівняйте їх за вантажопідйомністю, висотою та потрібним проходом.</p>
-    </div>
     <div class="kinds">
-      {categories.map((c) => (
-        <article>
-          <div class="pic"><Truck type={c.slug} /></div>
-          <h3>{c.name}</h3>
-          <p>{c.text}</p>
-          <dl>{c.specs.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-          <p class="fit"><b>Підходить:</b> {c.fits}.</p>
-          <p class="fit"><b>Обмеження:</b> {c.limits}.</p>
-        </article>
-      ))}
+      <div>
+        <h2>Види складської техніки</h2>
+        {categories.map((c, i) => (
+          <details name="kinds" id={c.slug} open={i === 0}>
+            <summary><h3>{c.name}</h3></summary>
+            <p>{c.text}</p>
+            <p><b>Підходить:</b> {c.fits}.</p>
+            <p><b>Обмеження:</b> {c.limits}.</p>
+          </details>
+        ))}
+      </div>
+      <div class="pics">{categories.map((c) => <Truck type={c.slug} />)}</div>
     </div>
+    <h3 class="sub">Порівняння характеристик</h3>
+    <table>
+      <thead><tr><th>Вид техніки</th>{specNames.map((n) => <th>{n}</th>)}</tr></thead>
+      <tbody>
+        {categories.map((c) => (
+          <tr>
+            <th scope="row">{c.name}</th>
+            {specNames.map((n) => <td data-label={n}>{c.specs.find(([k]) => k === n)?.[1] ?? 'залежить від довжини вил'}</td>)}
+          </tr>
+        ))}
+      </tbody>
+    </table>
     <p class="foot-note">Наведено орієнтовні діапазони для кожного типу. Ширину проходу вказано для європалети 800 × 1200 мм. Точні значення залежать від моделі.</p>
   </section>
 
-  <section class="tint" id="tasks">
-    <div class="band">
-      <div class="intro">
-        <h2>Рішення для складських задач</h2>
-        <p>Одна й та сама техніка не однаково ефективна в різних зонах. Для кожної задачі важливі свої умови.</p>
-      </div>
-      <div class="cards">
-        {tasks.map(({ title, text, points, types }, i) => (
-          <article>
-            <div class="pic">
-              {i === 0 && <Dock />}
-              {i === 1 && <Aisle half={1.75} tiers={6} tier={1.35} eye={360} cx={430} truck="reach-trucks" tx={0.24} ty={0.3} tw={0.54} seed={5} />}
-              {i === 2 && <Aisle half={2.8} tiers={2} tier={1.5} eye={250} cx={300} bays={8} truck="pallet-trucks" tx={0.22} ty={0.35} tw={0.52} seed={8} />}
-              {i === 3 && <Aisle half={2.3} tiers={3} eye={290} cx={520} bays={4} truck="stackers" tx={0.2} ty={0.3} tw={0.54} seed={11} />}
-            </div>
-            <h3>{title}</h3>
-            <p>{text}</p>
-            <h4>Що врахувати</h4>
-            <ul>{points.map((p) => <li>{p}</li>)}</ul>
-            <p class="types"><b>Зазвичай підходить:</b> {types}.</p>
-          </article>
-        ))}
-      </div>
+  <section class="band" id="tasks">
+    <div class="intro">
+      <h2>Рішення для складських задач</h2>
+      <p>Одна й та сама техніка не однаково ефективна в різних зонах. Для кожної задачі важливі свої умови.</p>
+    </div>
+    <div class="cards">
+      {tasks.map(({ title, text, points, types, slug }, i) => (
+        <article>
+          <div class="pic">
+            {i === 0 && <Dock />}
+            {i === 1 && <Aisle half={1.75} tiers={6} tier={1.35} eye={360} cx={430} truck={slug} tx={0.24} ty={0.3} tw={0.54} seed={5} />}
+            {i === 2 && <Aisle half={2.8} tiers={2} tier={1.5} eye={250} cx={300} bays={8} truck={slug} tx={0.22} ty={0.35} tw={0.52} seed={8} />}
+            {i === 3 && <Aisle half={2.3} tiers={3} eye={290} cx={520} bays={4} truck={slug} tx={0.2} ty={0.3} tw={0.54} seed={11} />}
+            <a class="go" href={`#${slug}`} aria-label={`Докладніше про техніку для задачі: ${title}`}></a>
+          </div>
+          <h3>{title}</h3>
+          <p>{text}</p>
+          <p><b>Що врахувати:</b> {points.join('; ')}.</p>
+          <p><b>Зазвичай підходить:</b> {types}.</p>
+        </article>
+      ))}
     </div>
   </section>
 
   <section class="band" id="selection">
-    <div class="intro">
-      <h2>Параметри для підбору</h2>
-      <p>Шість параметрів, які визначають тип техніки та її характеристики. Перші чотири можна виміряти самостійно.</p>
-    </div>
-    <ul class="params">{params.map(([title, text]) => <li><h3>{title}</h3><p>{text}</p></li>)}</ul>
-  </section>
-
-  <section class="band process" id="process">
-    <h2>Порядок роботи</h2>
-    <ol class="steps">{steps.map(([title, text], i) => <li><b>{i + 1}</b><div><h3>{title}</h3><p>{text}</p></div></li>)}</ol>
-  </section>
-
-  <section class="tint" id="faq">
-    <div class="band faq">
-      <div class="intro">
-        <h2>Поширені запитання</h2>
-        <p>Коротко про відмінності між типами техніки, вантажопідйомність, живлення та виміри.</p>
+    <h2>Параметри для підбору</h2>
+    <div class="params">
+      <div class="lead">
+        <p>Шість параметрів визначають тип техніки та її характеристики. Перші чотири можна виміряти самостійно.</p>
+        <a class="btn line" href="#aisle-width">Як виміряти прохід</a>
       </div>
-      <div>{faq.map(([q, a], i) => <details name="faq" open={i === 0}><summary><h3>{q}</h3></summary><p>{a}</p></details>)}</div>
+      {params.map(([title, text]) => <div><h3>{title}</h3><p>{text}</p></div>)}
     </div>
+  </section>
+
+  <section class="band" id="process">
+    <h2>Порядок роботи</h2>
+    <ol class="steps">{steps.map(([title, text], i) => <li><b>0{i + 1}</b><div><h3>{title}</h3><p>{text}</p></div></li>)}</ol>
   </section>
 
   <section class="band request" id="request">
     <div>
       <h2>Заявка на підбір техніки</h2>
-      <p>Опишіть задачу та вкажіть відомі параметри. Ми уточнимо деталі телефоном.</p>
-      <h3>Бажано підготувати</h3>
-      <ul>
-        <li>вагу найважчої палети</li>
-        <li>висоту верхньої балки стелажа</li>
-        <li>найменшу ширину проходу</li>
-        <li>кількість змін на добу</li>
-      </ul>
+      <p>Опишіть задачу та вкажіть відомі параметри. Бажано підготувати вагу найважчої палети, висоту верхньої балки стелажа та найменшу ширину проходу.</p>
+      <RequestForm />
     </div>
-    <RequestForm />
+    <div class="art" aria-hidden="true">
+      <svg viewBox="0 0 178 435"><path d="M89 0v435L0 322V115zM131 58l47 74v138l-47 65z" fill="#d3e0e5" /></svg>
+      <Truck type="reach-trucks" />
+    </div>
+  </section>
+
+  <section class="band faq" id="faq">
+    <h2>Поширені запитання</h2>
+    {faq.map(([q, a], i) => <details name="faq" id={i === faq.length - 1 ? 'aisle-width' : undefined} open={i === 0}><summary><h3>{q}</h3></summary><p>{a}</p></details>)}
   </section>
 </Base>
+
+<script>
+  // Посилання на розгортний блок спершу відкриває його, а вже потім прокручує сторінку:
+  // інакше сусідній блок згортається під час прокручування і ціль зміщується.
+  const openTarget = (hash: string) => {
+    const el = hash && document.getElementById(hash.slice(1));
+    if (!(el instanceof HTMLDetailsElement)) return false;
+    el.open = true;
+    requestAnimationFrame(() => el.scrollIntoView());
+    return true;
+  };
+  document.addEventListener('click', (e) => {
+    const link = (e.target as Element).closest<HTMLAnchorElement>('a[href^="#"]');
+    if (link && openTarget(link.hash)) {
+      e.preventDefault();
+      history.pushState(null, '', link.hash);
+    }
+  });
+  openTarget(location.hash);
+</script>

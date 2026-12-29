@@ -17,6 +17,13 @@ test('дані моделей узгоджені', () => {
     assert.ok(m.load >= 1000 && m.load <= 5000, m.title);
     assert.ok(m.height === null || (m.height > 0 && m.height <= 13), m.title);
     assert.ok(m.aisle === null || (m.aisle > 1.5 && m.aisle < 5), m.title);
+    const { length, body, width, mast, guard } = m.size;
+    assert.ok(length > 1000 && length < 5000 && width > 500 && width < 2000 && width < length, m.title);
+    assert.ok(body === null || (length - body >= 800 && length - body <= 2400), m.title);
+    assert.ok([mast, guard].every((h) => h === null || (h > 1400 && h < 5500)), m.title);
+    assert.ok(m.tyres || m.model === 'Levio LWE130', m.title);
+    assert.equal(Boolean(m.battery), m.fuels.includes('electric'), m.title);
+    if (m.battery) assert.ok([24, 48, 80].includes(m.battery.volts) && /^\d.*·год$/.test(m.battery.capacity), m.title);
     assert.match(m.source, /^https:\/\//, m.title);
   }
 });
@@ -28,9 +35,9 @@ test('високі стелажі й вузький прохід дають ли
 });
 
 test('невідоме значення не відкидає модель, а потребує уточнення', () => {
-  const q20 = models.find((m) => m.model === 'ETV Q20');
-  assert.deepEqual(match(q20, { aisle: 2.8 }), { fits: true, check: ['aisle'] });
-  assert.deepEqual(match(q20, { height: 9 }), { fits: true, check: [] });
+  const ejc = models.find((m) => m.model === 'EJC 212');
+  assert.deepEqual(match(ejc, { aisle: 2.4 }), { fits: true, check: ['aisle'] });
+  assert.deepEqual(match(ejc, { height: 4 }), { fits: true, check: [] });
 });
 
 test('межі включні', () => {
@@ -39,10 +46,23 @@ test('межі включні', () => {
   assert.ok(!find({ load: 1401 }).includes('Jungheinrich ETV 214'));
 });
 
-test('дизель не пропонується для приміщення, газова версія тієї ж машини пропонується', () => {
+test('дизель не пропонується для приміщення, газ-бензинова версія тієї ж машини пропонується', () => {
   assert.ok(find({ place: 'indoor' }).includes('Linde H30 D/T'));
-  assert.ok(find({ fuel: 'lpg', place: 'both' }).includes('Linde H30 D/T'));
+  assert.ok(find({ fuel: 'gas-petrol', place: 'both' }).includes('Linde H30 D/T'));
   assert.deepEqual(find({ fuel: 'diesel', place: 'indoor' }), []);
+});
+
+test('навантажувачі та складська техніка не змішуються', () => {
+  const forklifts = models.filter((m) => match(m, { group: 'forklifts' }).fits);
+  const warehouse = models.filter((m) => match(m, { group: 'warehouse' }).fits);
+  assert.equal(forklifts.length + warehouse.length, models.length);
+  assert.ok(forklifts.every((m) => m.category.endsWith('-forklifts')));
+  assert.ok(warehouse.every((m) => ['pallet-trucks', 'stackers', 'reach-trucks'].includes(m.category)));
+});
+
+test('окремого газового пального немає', () => {
+  assert.deepEqual(Object.keys(fuelNames), ['manual', 'electric', 'diesel', 'gas-petrol']);
+  assert.ok(models.filter((m) => m.category === 'engine-forklifts').every((m) => m.fuels.includes('gas-petrol')));
 });
 
 test('фільтр марки', () => assert.ok(find({ brand: 'STILL' }).every((t) => t.startsWith('STILL'))));

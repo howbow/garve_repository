@@ -1,7 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import ModelPicture from '../../components/ModelPicture.astro';
-import { categories } from '../../data/categories.js';
+import { categories, groups } from '../../data/categories.js';
 import { classes } from '../../data/classes.js';
 import { models } from '../../data/models.js';
 import { specsOf } from '../../data/specs.js';
@@ -11,16 +11,17 @@ export const getStaticPaths = () => models.map((item) => ({ params: { slug: item
 const { item } = Astro.props;
 const cls = classes[item.cls];
 const category = categories.find((c) => c.slug === item.category);
+const group = groups.find((g) => g.slug === item.group);
 const others = models.filter((m) => m.brand === item.brand && m.series === item.series && m !== item);
 const specs = [['Клас', cls.name], ['Серія', item.series], ...specsOf(item)];
 const ask = new URLSearchParams({ category: item.category, model: item.title });
 // У формі є лише пальне й батарея, тому ручний привід не передаємо.
 if (item.fuels.length === 1 && item.fuels[0] !== 'manual') ask.set('fuel', item.fuels[0]);
 ---
-<Base title={`${item.title}: характеристики | ${site.name}`} description={`${item.title}, ${cls.name.toLowerCase()}: вантажопідйомність, висота підйому, ширина проходу та поради для вибору вживаної машини.`}>
+<Base title={`${item.title}: характеристики | ${site.name}`} description={`${item.title}, ${cls.name.toLowerCase()}: вантажопідйомність, висота підйому, ширина проходу, габарити, ${item.group === 'forklifts' ? 'шини' : 'колеса'}${item.battery ? ', АКБ, зарядна станція' : ''} та поради для вибору вживаної машини.`}>
   <section class="band product">
     <nav class="crumbs" aria-label="Шлях">
-      <a href="/catalog/">Каталог</a> <span aria-hidden="true">/</span> <a href={`/catalog/?type=${category.slug}`}>{category.name}</a> <span aria-hidden="true">/</span> <a href={`/catalog/?type=${category.slug}&brand=${encodeURIComponent(item.brand)}`}>{item.brand}</a>
+      <a href="/catalog/">Каталог</a> <span aria-hidden="true">/</span> <a href={`/catalog/?group=${group.slug}`}>{group.name}</a> <span aria-hidden="true">/</span> <a href={`/catalog/?type=${category.slug}`}>{category.name}</a> <span aria-hidden="true">/</span> <a href={`/catalog/?type=${category.slug}&brand=${encodeURIComponent(item.brand)}`}>{item.brand}</a>
     </nav>
     <div class="pics"><ModelPicture item={item} large /></div>
     <div>
@@ -42,6 +43,7 @@ if (item.fuels.length === 1 && item.fuels[0] !== 'manual') ask.set('fuel', item.
         {others.map((m) => <li><a href={`/catalog/${m.slug}/`}>{m.title}</a><span>{specsOf(m).slice(0, 3).map(([, v]) => v).join(' · ')}</span></li>)}
       </ul>
     )}
-    <p class="foot-note">Висоту вказано для найвищої щогли серії, у конкретної машини вона може бути меншою. Що вищий підйом, то менша допустима вага. Прохід наведено для європалети 800 × 1200 мм{cls.name.includes('платформою') && ', зі складеною платформою'}. <a href={item.source} rel="noopener nofollow" target="_blank">Технічні дані моделі</a>.</p>
+    <p class="foot-note">Висоту вказано для найвищої щогли серії, у конкретної машини вона може бути меншою. Що вищий підйом, то менша допустима вага. Прохід наведено для європалети 800 × 1200 мм{cls.name.includes('платформою') && ', зі складеною платформою'}. <a href={item.source} rel="noopener nofollow" target="_blank">Технічні дані моделі</a>{item.sizeSource && <>, <a href={item.sizeSource} rel="noopener nofollow" target="_blank">габарити</a></>}.</p>
+    <p class="foot-note">Габарити{item.battery && ', АКБ'} й {item.group === 'forklifts' ? 'шини' : 'колеса'} наведено для стандартного виконання з технічного аркуша. Довжина з вилами залежить від вил, висота зі складеною щоглою залежить від щогли.{item.battery && ' Перед купівлею звірте табличку на встановленій батареї: напруга, ємність і роз’єм зарядної станції мають відповідати саме їй.'}</p>
   </section>
 </Base>

@@ -5,16 +5,17 @@ export function readNumber(raw) {
   return /^\d+(\.\d+)?$/.test(text) ? Number(text) : NaN;
 }
 
-// Дизель працює надворі, газ також у приміщенні з вентиляцією. Для решти місце визначає клас техніки.
+// Дизель працює надворі, газ-бензин також у приміщенні з вентиляцією. Для решти місце визначає клас техніки.
 export const placesOf = (item, fuel) =>
-  fuel === 'diesel' ? ['outdoor'] : fuel === 'lpg' ? ['indoor', 'outdoor'] : item.places;
+  fuel === 'diesel' ? ['outdoor'] : fuel === 'gas-petrol' ? ['indoor', 'outdoor'] : item.places;
 
 /**
  * Чи підходить модель під вимоги. Порожня вимога не обмежує.
  * Повертає { fits, check }: check містить параметри, яких немає в даних моделі ('height', 'aisle').
  */
-export function match(item, { type, brand, load, height, aisle, fuel, place }) {
+export function match(item, { group, type, brand, load, height, aisle, fuel, place }) {
   const no = { fits: false, check: [] };
+  if (group && item.group !== group) return no;
   if (type && item.category !== type) return no;
   if (brand && item.brand !== brand) return no;
   const fuels = fuel ? item.fuels.filter((f) => f === fuel) : item.fuels;

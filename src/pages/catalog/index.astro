@@ -1,35 +1,41 @@
 ---
 import Base from '../../layouts/Base.astro';
 import ModelPicture from '../../components/ModelPicture.astro';
-import { categories } from '../../data/categories.js';
+import { categories, groups } from '../../data/categories.js';
 import { classes, fuelNames } from '../../data/classes.js';
 import { brands, models } from '../../data/models.js';
-import { specsOf } from '../../data/specs.js';
+import { cardSpecs } from '../../data/specs.js';
 import { site } from '../../data/site.js';
 ---
 <Base
-  title={`Каталог складської техніки та підбір за характеристиками | ${site.name}`}
-  description="Моделі візків, штабелерів, навантажувачів і річтраків, поширені на вторинному ринку Європи. Підбір за вагою вантажу, висотою підйому, шириною проходу, пальним та умовами роботи."
+  title={`Каталог навантажувачів і складської техніки | ${site.name}`}
+  description="Електричні, дизельні та газ-бензинові навантажувачі й окремо складська техніка: візки, штабелери, річтраки. Габарити, шини, АКБ і підбір за вагою, висотою та шириною проходу."
 >
   <section class="band page-head">
-    <h1>Каталог складської техніки</h1>
-    <p>Моделі, поширені на вторинному ринку Європи. Вкажіть умови складу, і залишаться ті, що їм відповідають. Достатньо одного параметра.</p>
+    <h1>Каталог навантажувачів і складської техніки</h1>
+    <p>Моделі, поширені на вторинному ринку Європи. Оберіть розділ і вкажіть умови: залишаться моделі, що їм відповідають. Достатньо одного параметра.</p>
   </section>
 
   <form class="band panel filter" id="filter" aria-label="Підбір за характеристиками">
+    <fieldset class="tabs">
+      <legend class="sr">Розділ каталогу</legend>
+      {groups.map((g, i) => (
+        <label><input type="radio" name="group" value={g.slug} checked={i === 0} /><b>{g.name} <span data-count={g.slug}>{models.filter((m) => m.group === g.slug).length}</span></b><small>{categories.filter((c) => c.group === g.slug).map((c) => c.short).join(', ')}</small></label>
+      ))}
+    </fieldset>
     <label>Вага, кг<input id="f-load" name="load" inputmode="decimal" maxlength="8" placeholder="напр. 1500" autocomplete="off" /></label>
     <label>Висота підйому, м<input id="f-height" name="height" inputmode="decimal" maxlength="8" placeholder="напр. 4,5" autocomplete="off" /></label>
     <label>Прохід, м<input id="f-aisle" name="aisle" inputmode="decimal" maxlength="8" placeholder="напр. 2,8" autocomplete="off" /></label>
     <label>Марка<select id="f-brand" name="brand"><option value="">Усі марки</option>{brands.map((b) => <option value={b}>{b}</option>)}</select></label>
-    <label>Вид техніки<select id="f-type" name="type"><option value="">Усі види</option>{categories.map((c) => <option value={c.slug}>{c.name}</option>)}</select></label>
-    <label>Живлення<select id="f-fuel" name="fuel"><option value="">Будь-яке</option>{Object.entries(fuelNames).map(([v, n]) => <option value={v}>{n}</option>)}</select></label>
+    <label>Вид техніки<select id="f-type" name="type"><option value="">Усі види</option>{categories.map((c) => <option value={c.slug} data-group={c.group}>{c.name}</option>)}</select></label>
+    <label>Живлення<select id="f-fuel" name="fuel"><option value="">Будь-яке</option>{Object.entries(fuelNames).map(([v, n]) => <option value={v} data-group={v === 'manual' ? 'warehouse' : v === 'electric' ? undefined : 'forklifts'}>{n}</option>)}</select></label>
     <label>Де працює<select id="f-place" name="place"><option value="">Не важливо</option><option value="indoor">У приміщенні</option><option value="outdoor">Надворі</option><option value="both">І там, і там</option></select></label>
   </form>
 
   <section class="band results">
     <h2 class="sr">Моделі</h2>
     <div class="found">
-      <p id="count" role="status">Моделей: {models.length}</p>
+      <p id="count" role="status">Моделей: {models.filter((m) => m.group === groups[0].slug).length}</p>
       <button id="reset" class="plain" type="button" hidden>Скинути умови</button>
     </div>
     <ul class="grid" id="list">
@@ -39,16 +45,16 @@ import { site } from '../../data/site.js';
           <h3><a href={`/catalog/${m.slug}/`}>{m.title}</a></h3>
           <p class="kind">{classes[m.cls].name}</p>
           <p class="check-note" hidden></p>
-          <dl>{specsOf(m).slice(0, 4).map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+          <dl>{cardSpecs(m).map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
         </li>
       ))}
     </ul>
     <button id="more" class="btn line more" type="button" hidden>Показати ще</button>
     <div id="empty" hidden>
       <h3>Під ці умови моделі в каталозі немає</h3>
-      <p>Спробуйте змінити один із параметрів або <a id="ask" href="/#request">надішліть умови у заявці</a>: каталог охоплює не всі моделі.</p>
+      <p><span id="other" hidden></span>Спробуйте змінити один із параметрів або <a id="ask" href="/#request">надішліть умови у заявці</a>: каталог охоплює не всі моделі.</p>
     </div>
-    <p class="foot-note">Це довідник моделей, а не перелік машин у наявності. Висоту вказано для найвищої щогли серії. Що вищий підйом, то менша допустима вага. Прохід наведено для європалети 800 × 1200 мм. Точні значення залежать від комплектації машини. На частині карток показано фото іншої моделі тієї ж серії, це підписано. Де фото немає, малюнок схематичний. Авторів і ліцензії фото вказано на сторінках моделей. Назви марок належать їхнім власникам.</p>
+    <p class="foot-note">Це довідник моделей, а не перелік машин у наявності. Висоту вказано для найвищої щогли серії. Що вищий підйом, то менша допустима вага. Прохід наведено для європалети 800 × 1200 мм. Габарити вказано для стандартного виконання: довжина з вилами, висота за захисним дахом або складеною щоглою. АКБ і зарядну станцію звіряйте з табличкою на встановленій батареї. Точні значення залежать від комплектації машини. На частині карток показано фото іншої моделі тієї ж серії, це підписано. Де фото немає, малюнок схематичний. Авторів і ліцензії фото вказано на сторінках моделей. Назви марок належать їхнім власникам.</p>
   </section>
 </Base>
 
@@ -63,7 +69,21 @@ import { site } from '../../data/site.js';
   const cards = new Map([...document.querySelectorAll<HTMLElement>('#list > li')].map((li) => [li.dataset.slug, li]));
   const notes: Record<string, string> = { height: 'висоту підйому', aisle: 'ширину проходу' };
   const numeric = ['load', 'height', 'aisle'];
-  const fields = [...form.elements] as (HTMLInputElement | HTMLSelectElement)[];
+  const fields = [...form.querySelectorAll<HTMLInputElement | HTMLSelectElement>('input:not([type=radio]), select')];
+  const tabs = [...form.querySelectorAll<HTMLInputElement>('[name=group]')];
+  const names: Record<string, string> = { forklifts: 'Навантажувачі', warehouse: 'Складська техніка' };
+  const group = () => tabs.find((t) => t.checked)!.value;
+  // Види й пальне іншого розділу зі списків прибираємо.
+  const lists = [...form.querySelectorAll<HTMLSelectElement>('[name=type], [name=fuel]')].map((el) => [el, [...el.options]] as const);
+  const openGroup = (slug: string) => {
+    for (const t of tabs) t.checked = t.value === slug;
+    for (const [el, options] of lists) {
+      const { value } = el;
+      el.replaceChildren(...options.filter((o) => !o.dataset.group || o.dataset.group === slug));
+      el.value = value;
+      if (el.selectedIndex < 0) el.value = '';
+    }
+  };
 
   let current: Record<string, any> = {};
   const update = () => {
@@ -82,6 +102,14 @@ import { site } from '../../data/site.js';
     }
 
     let shown = 0;
+    const slug = group();
+    const total = models.filter((m) => m.group === slug).length;
+    const found: Record<string, number> = {};
+    for (const t of tabs) {
+      found[t.value] = models.filter((m) => match(m, { ...need, group: t.value } as any).fits).length;
+      form.querySelector(`[data-count=${t.value}]`)!.textContent = String(found[t.value]);
+    }
+    need.group = slug;
     for (const item of models) {
       const card = cards.get(item.slug)!;
       const { fits, check } = match(item, need as any);
@@ -93,28 +121,41 @@ import { site } from '../../data/site.js';
       note.textContent = check.length ? `Уточніть ${check.map((k) => notes[k]).join(' і ')}` : '';
     }
     $('more').hidden = shown <= limit;
-    $('count').textContent = (query.size ? `Підходить моделей: ${shown} із ${models.length}` : `Моделей: ${models.length}`)
+    $('count').textContent = (query.size ? `Підходить моделей: ${shown} із ${total}` : `Моделей: ${total}`)
       + (wrong ? '. Виділене поле не враховано: введіть число.' : '');
     $('reset').hidden = !fields.some((f) => f.value);
     $('empty').hidden = shown > 0;
+    const rest = tabs.find((t) => t.value !== slug)!.value;
+    $('other').hidden = !found[rest];
+    $('other').textContent = `У розділі «${names[rest]}» підходить моделей: ${found[rest]}. `;
+    query.set('group', slug);
+    if (query.size === 1 && slug === tabs[0].value) query.delete('group');
     history.replaceState(null, '', query.size ? `?${query}` : location.pathname);
 
     const ask = new URLSearchParams(query);
     if (ask.has('type')) ask.set('category', ask.get('type')!);
     ask.delete('type');
+    ask.delete('group');
     ask.delete('place');
     ask.delete('brand');
     $<HTMLAnchorElement>('ask').href = `/${ask.size ? `?${ask}` : ''}#request`;
   };
 
   const start = new URLSearchParams(location.search);
+  const byType = lists[0][1].find((o) => o.value && o.value === start.get('type'))?.dataset.group;
+  const asked = byType ?? start.get('group') ?? '';
+  openGroup(asked in names ? asked : tabs[0].value);
   for (const field of fields) {
     const value = start.get(field.name);
     if (value === null) continue;
     if (field instanceof HTMLSelectElement && ![...field.options].some((o) => o.value === value)) continue;
     field.value = value;
   }
-  form.addEventListener('input', () => { limit = PAGE; update(); });
+  form.addEventListener('input', (e) => {
+    if (tabs.includes(e.target as HTMLInputElement)) openGroup(group());
+    limit = PAGE;
+    update();
+  });
   $('more').addEventListener('click', () => {
     const next = models.filter((m) => match(m, current as any).fits)[limit];
     limit += PAGE;

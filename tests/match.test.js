@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { classes, fuelNames } from '../src/data/classes.js';
 import { categories } from '../src/data/categories.js';
 import { models } from '../src/data/models.js';
-import { match, readNumber } from '../src/data/match.js';
+import { tyresOf, match, readNumber } from '../src/data/match.js';
 
 const find = (need) => models.filter((m) => match(m, need).fits).map((m) => m.title);
 
@@ -73,4 +73,27 @@ test('числа з комою та пробілом', () => {
   assert.equal(readNumber(' '), null);
   assert.ok(Number.isNaN(readNumber('-2')));
   assert.ok(Number.isNaN(readNumber('багато')));
+});
+
+test('висота воріт відсіює машини, що не пройдуть, а невідому висоту просить уточнити', () => {
+  const machine = { category: 'reach-trucks', fuels: ['electric'], places: ['indoor'], load: 1400, tyres: 'поліуретанові', battery: { volts: 48 } };
+  const low = { ...machine, size: { mast: 2100, guard: 2150 } };
+  assert.equal(match(low, { gate: 2.15 }).fits, true);
+  assert.equal(match(low, { gate: 2.1 }).fits, false);
+  assert.deepEqual(match({ ...machine, size: { mast: null, guard: null } }, { gate: 2.1 }), { fits: true, check: ['gate'] });
+  assert.deepEqual(match({ ...machine, category: 'pallet-trucks', size: { mast: null, guard: null } }, { gate: 1.9 }), { fits: true, check: [] });
+});
+
+test('напруга АКБ і тип шин', () => {
+  const m = { category: 'stackers', fuels: ['electric'], places: ['indoor'], load: 1400, size: {}, battery: { volts: 24 }, tyres: 'гумове ведуче колесо, поліуретанові ролики' };
+  assert.equal(match(m, { volts: '24' }).fits, true);
+  assert.equal(match(m, { volts: '48' }).fits, false);
+  assert.equal(match({ ...m, battery: null }, { volts: '24' }).fits, false);
+  assert.equal(match(m, { tyres: 'rubber' }).fits, true);
+  assert.equal(match(m, { tyres: 'nylon' }).fits, false);
+  assert.equal(match({ ...m, tyres: 'супереластичні (суцільногумові)' }, { tyres: 'rubber' }).fits, false);
+});
+
+test('у кожної моделі каталогу розпізнано тип шин', () => {
+  for (const m of models.filter((x) => x.tyres)) assert.ok(tyresOf(m).length, m.title);
 });

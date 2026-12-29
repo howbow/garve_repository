@@ -1,0 +1,6 @@
+---
+// Фото першого екрана: https://unsplash.com/photos/OnbSOhz0oig, Unsplash License, підпис автора не потрібен.
+import { Image } from 'astro:assets';
+import photo from '../images/hero.jpg';
+---
+<Image class="hero-photo" src={photo} alt="" widths={[640, 960, 1440, 1920, 2400]} sizes="(max-width: 860px) 110vw, max(75vw, 1290px)" loading="eager" fetchpriority="high" quality={72} />

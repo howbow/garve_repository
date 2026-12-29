@@ -8,6 +8,8 @@ const { title, description } = Astro.props;
 const dial = (phone) => phone && `tel:${phone.replace(/[^+\d]/g, '')}`;
 const tel = dial(site.phone);
 const footerPhone = site.phoneFooter || site.phone;
+const path = Astro.url.pathname.replace(/\/?$/, '/');
+const current = (href) => (href === path ? 'page' : undefined);
 const links = [
   ['/catalog/', 'Каталог'],
   ['/#forklifts', 'Навантажувачі'],
@@ -40,13 +42,13 @@ const links = [
     <header class="band top">
       <button class="burger" type="button" popovertarget="menu" aria-label="Відкрити меню"><i></i><i></i><i></i></button>
       <Logo />
-      <nav class="links" aria-label="Розділи сайту">{links.filter(([href]) => !['/#selection', '/#options', '/#process', '/#request'].includes(href)).map(([href, text]) => <a href={href}>{text}</a>)}</nav>
+      <nav class="links" aria-label="Розділи сайту">{links.filter(([href]) => !['/#selection', '/#options', '/#process', '/#request'].includes(href)).map(([href, text]) => <a href={href} aria-current={current(href)}>{text}</a>)}</nav>
       {tel && <a class="tel" href={tel}>{site.phone}</a>}
       <a class="btn line" href="/#request">Залишити заявку</a>
     </header>
     <nav id="menu" popover aria-label="Головне меню">
       <button class="close" type="button" popovertarget="menu" popovertargetaction="hide" aria-label="Закрити меню">×</button>
-      {links.map(([href, text]) => <a href={href}>{text}</a>)}
+      {[['/', 'Головна'], ...links].map(([href, text]) => <a href={href} aria-current={current(href)}>{text}</a>)}
       {tel && <a href={tel}>{site.phone}</a>}
     </nav>
     <main id="main"><slot /></main>
@@ -67,7 +69,14 @@ const links = [
       onScroll();
       const menu = document.querySelector<HTMLElement>('#menu')!;
       menu.addEventListener('click', (e) => {
-        if ((e.target as HTMLElement).closest('a')) menu.hidePopover();
+        const link = (e.target as HTMLElement).closest('a');
+        if (!link) return;
+        menu.hidePopover();
+        if (link.getAttribute('href') === '/' && location.pathname === '/') {
+          e.preventDefault();
+          history.replaceState(null, '', '/');
+          scrollTo({ top: 0 });
+        }
       });
     </script>
   </body>

@@ -1,15 +1,12 @@
 import { fuelNames, placeNames } from './classes.js';
 import { models } from './models.js';
-import { placesOf } from './match.js';
+import { placesOf, tallest } from './match.js';
 
 const num = (value) => String(value).replace('.', ',');
 const meters = (mm) => (mm / 1000).toLocaleString('uk-UA', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const unknown = 'уточнюється';
 const mm = (value) => (value == null ? unknown : `${value.toLocaleString('uk-UA')} мм`);
 const lifts = (m) => m.category !== 'pallet-trucks';
-
-/** Найвища точка машини з опущеними вилами: щогла або захисний дах. */
-const tallest = ({ mast, guard }) => (mast == null && guard == null ? null : Math.max(mast ?? 0, guard ?? 0));
 
 const main = (m) => [
   ['Вантажопідйомність', `${m.load.toLocaleString('uk-UA')} кг`],

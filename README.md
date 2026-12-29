@@ -19,5 +19,6 @@
 - `src/data/categories.js`: дві групи (навантажувачі, складська техніка) та види техніки в них
 - `src/data/models.js`: моделі каталогу з посиланнями на джерела; `src/data/classes.js`: класи та поради; `src/data/match.js`: правила підбору
 - `src/data/sizes.js`: габарити, шини й АКБ кожної моделі; `src/data/specs.js`: які характеристики показує сайт
+- `src/images/hero.jpg`: фото першого екрана, [Unsplash](https://unsplash.com/photos/OnbSOhz0oig), підпис автора не потрібен
 - `src/photos/`: фото моделей, назва файлу як в адресі моделі; автори й ліцензії фото з Wikimedia Commons у `src/data/photos.js`
 - `server/crm.js`: передавання заявок до CRM. Поки CRM не підключено, форма чесно відповідає, що заявку не надіслано

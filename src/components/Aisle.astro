@@ -36,7 +36,7 @@ for (let b = bays - 1; b >= 0; b--) {
         shapes.push([quad(X, y, y + height, a, a + 0.3), tone(c.map((v) => v * 0.72), a)]);
         shapes.push([quad(X, y + height * 0.6, y + height * 0.8, a + 0.6, a + 0.85), tone([190, 196, 200], a)]);
       }
-      shapes.push([quad(X, y - 0.14, y, z1, z2), tone([196, 62, 18], z1 + 1)]);
+      shapes.push([quad(X, y - 0.14, y, z1, z2), tone([202, 76, 20], z1 + 1)]);
     }
     shapes.push([quad(X, FLOOR, top + 0.1, z1, z1 + 0.11), tone([58, 72, 86], z1)]);
   }
@@ -57,7 +57,7 @@ const id = `aisle-${seed}`;
   </defs>
   <rect width={w} height={h} fill={`url(#${id}-g)`} />
   <path d={`M0 ${h}V${eye + (focal * 1.5) / far}H${w}V${h}Z`} fill={`url(#${id}-f)`} />
-  {[-1, 1].map((s) => <path d={strip(s * (half - 0.3), s * (half - 0.2), FLOOR, near, far)} fill="#f6490f" opacity=".75" />)}
+  {[-1, 1].map((s) => <path d={strip(s * (half - 0.3), s * (half - 0.2), FLOOR, near, far)} fill="#fd5e15" opacity=".75" />)}
   {lamps.map((z) => <path d={strip(-0.35, 0.35, top + 0.5, z, z + 1)} fill="#fff" opacity=".8" />)}
   {shapes.map(([d, fill]) => <path d={d} fill={fill} />)}
   {truck && (

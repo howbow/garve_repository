@@ -5,7 +5,9 @@ import '../styles/global.css';
 import Logo from '../components/Logo.astro';
 import { site } from '../data/site.js';
 const { title, description } = Astro.props;
-const tel = site.phone && `tel:${site.phone.replace(/[^+\d]/g, '')}`;
+const dial = (phone) => phone && `tel:${phone.replace(/[^+\d]/g, '')}`;
+const tel = dial(site.phone);
+const footerPhone = site.phoneFooter || site.phone;
 const links = [
   ['/#equipment', 'Техніка'],
   ['/#tasks', 'Задачі'],
@@ -24,7 +26,7 @@ const links = [
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
-    <meta name="theme-color" content="#2e3740" />
+    <meta name="theme-color" content="#23292f" />
     {site.preview && <meta name="robots" content="noindex" />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   </head>
@@ -46,7 +48,7 @@ const links = [
       <Logo />
       <nav aria-label="Меню внизу сторінки">{links.map(([href, text]) => <a href={href}>{text}</a>)}</nav>
       <address>
-        {tel ? <a class="big" href={tel}>{site.phone}</a> : site.preview && <span>Тут буде телефон</span>}
+        {footerPhone ? <a class="big" href={dial(footerPhone)}>{footerPhone}</a> : site.preview && <span>Тут буде телефон</span>}
         {site.email ? <a href={`mailto:${site.email}`}>{site.email}</a> : site.preview && <span>Тут буде пошта</span>}
         {site.address ? <span>{site.address}</span> : site.preview && <span>Тут буде адреса</span>}
       </address>

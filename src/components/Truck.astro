@@ -1,0 +1,77 @@
+---
+// Силуети техніки, вид збоку. Основний колір береться з --truck.
+const { type, ...rest } = Astro.props;
+---
+<svg viewBox="0 0 240 190" aria-hidden="true" {...rest}>
+  {type === 'pallet-trucks' && (
+    <g>
+      <path d="M68 132 34 52" class="line" stroke-width="7" />
+      <path d="M22 58 27 40q2-6 8-5l12 3" class="line" stroke-width="7" />
+      <path d="M54 164v-30q0-8 8-8h16q8 0 8 8v14h130q6 0 6 7H86v9z" class="body" />
+      <path d="M86 148h130q6 0 6 7H86z" class="shade" />
+      <circle cx="68" cy="166" r="14" class="wheel" /><circle cx="68" cy="166" r="5" class="hub" />
+      <circle cx="202" cy="170" r="10" class="wheel" /><circle cx="202" cy="170" r="3.5" class="hub" />
+    </g>
+  )}
+  {type === 'stackers' && (
+    <g>
+      <path d="M52 100 22 66M14 72l14-13" class="line" stroke-width="7" />
+      <path d="M106 158h102v10H106z" class="dark" />
+      <path d="M40 166V104q0-12 12-12h54v74z" class="body" />
+      <path d="M40 140h66v26H40z" class="shade" />
+      <path d="M52 104h30v14H52z" class="light" />
+      <path d="M108 14h8v152h-8zM120 14h8v152h-8zM108 14h20v7h-20z" class="dark" />
+      <path d="M128 72h6v36h82v6h-88z" class="dark" />
+      <path d="M142 100h70v4h-70zM146 104h8v4h-8zM174 104h8v4h-8zM202 104h8v4h-8z" class="pallet" />
+      <path d="M146 56h62v44h-62z" class="box" /><path d="M190 56h18v44h-18z" class="boxshade" /><path d="M170 56h9v14h-9z" class="tape" />
+      <circle cx="62" cy="168" r="12" class="wheel" /><circle cx="62" cy="168" r="4" class="hub" />
+      <circle cx="198" cy="171" r="9" class="wheel" /><circle cx="198" cy="171" r="3" class="hub" />
+    </g>
+  )}
+  {type === 'forklifts' && (
+    <g>
+      <path d="M50 92 60 30M138 32l10 74" class="line" stroke-width="6" />
+      <path d="M52 24h84q8 0 8 9H48q0-9 4-9z" class="dark" />
+      <path d="M72 92V66q0-7 7-7h3l5 25h22v10z" class="dark" />
+      <path d="M118 96l10-22M120 70l16 8" class="line" stroke-width="5" />
+      <path d="M22 156v-46q0-20 20-20h36l12 26h30l8-18h14q8 0 8 8v50z" class="body" />
+      <path d="M22 156v-22h128v22z" class="shade" />
+      <path d="M30 104h34v8H30z" class="light" />
+      <path d="M153 10h7v156h-7zM164 10h7v156h-7zM153 10h18v7h-18z" class="dark" />
+      <path d="M171 126h6v38h56v6h-62z" class="dark" />
+      <circle cx="50" cy="162" r="18" class="wheel" /><circle cx="50" cy="162" r="7" class="hub" />
+      <circle cx="126" cy="158" r="22" class="wheel" /><circle cx="126" cy="158" r="9" class="hub" />
+    </g>
+  )}
+  {type === 'reach-trucks' && (
+    <g>
+      <path d="M34 84 38 28M102 30v60" class="line" stroke-width="6" />
+      <path d="M30 22h78v9H30z" class="dark" />
+      <path d="M46 88V60q0-7 7-7h3l4 24h20v11z" class="dark" />
+      <path d="M100 154h100v13H100z" class="dark" />
+      <path d="M20 166V98q0-14 14-14h24l8 18h22l6-14h16v78z" class="body" />
+      <path d="M20 140h90v26H20z" class="shade" />
+      <path d="M30 96h22v8H30z" class="light" />
+      <path d="M116 2h7v162h-7zM127 2h7v162h-7zM116 2h18v7h-18z" class="dark" />
+      <path d="M134 32h6v38h80v6h-86z" class="dark" />
+      <path d="M146 62h70v4h-70zM150 66h8v4h-8zM178 66h8v4h-8zM206 66h8v4h-8z" class="pallet" />
+      <path d="M150 20h62v42h-62z" class="box" /><path d="M194 20h18v42h-18z" class="boxshade" /><path d="M174 20h9v13h-9z" class="tape" />
+      <circle cx="42" cy="167" r="13" class="wheel" /><circle cx="42" cy="167" r="5" class="hub" />
+      <circle cx="184" cy="167" r="13" class="wheel" /><circle cx="184" cy="167" r="5" class="hub" />
+    </g>
+  )}
+</svg>
+<style>
+  .line { fill: none; stroke: var(--truck-dark, #17303b); stroke-linecap: round; stroke-linejoin: round; }
+  .body { fill: var(--truck, #e8692f); stroke: var(--truck, #e8692f); stroke-width: 6; stroke-linejoin: round; }
+  .shade { fill: var(--truck-dark, #17303b); opacity: .16; }
+  .light { fill: #fff; opacity: .55; }
+  .dark { stroke: var(--truck-dark, #17303b); stroke-width: 2.5; stroke-linejoin: round; }
+  .box { stroke: #e3b27a; stroke-width: 4; stroke-linejoin: round; }
+  .dark, .wheel { fill: var(--truck-dark, #17303b); }
+  .hub { fill: #c3d2d9; }
+  .pallet { fill: #a8703a; }
+  .box { fill: #e3b27a; }
+  .boxshade { fill: #c68f55; }
+  .tape { fill: #f6dcb8; }
+</style>

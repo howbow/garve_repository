@@ -1,0 +1,22 @@
+---
+// Картка товару в каталозі.
+import ModelPicture from './ModelPicture.astro';
+import { classes } from '../data/classes.js';
+import { offersOf, priceOf } from '../data/machines.js';
+import { photoRank } from '../data/pictures.js';
+import { cardSpecs } from '../data/specs.js';
+const { item, later } = Astro.props;
+const offers = offersOf(item.slug);
+const stock = offers.filter((m) => m.status === 'stock').length;
+---
+<li data-slug={item.slug} data-photo={photoRank(item)} class:list={['card', { later }]}>
+  <div class="pic"><ModelPicture item={item} />{stock > 0 && <p class="badge" data-status="stock">В наявності: {stock}</p>}</div>
+  <div class="body">
+    <h3><a href={`/catalog/${item.slug}/`}>{item.title}</a></h3>
+    <p class="kind">{classes[item.cls].name}</p>
+    <p class="check-note" hidden></p>
+    <dl>{cardSpecs(item).map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+    <p class="price">{priceOf(offers)}</p>
+    <p class="act"><a class="btn" href={`/catalog/${item.slug}/#ask`}>Запитати</a><button class="btn line" type="button" data-compare={item.slug} aria-pressed="false" aria-label={`Порівняти ${item.title}`}>Порівняти</button></p>
+  </div>
+</li>

@@ -140,13 +140,14 @@ const faq = [
               <p>{c.text}</p>
               <p><b>Підходить:</b> {c.fits}.</p>
               <p><b>Обмеження:</b> {c.limits}.</p>
-              <p><a href={`/catalog/?group=${g.slug}&type=${c.slug}`}>Моделі в каталозі</a></p>
+              <p><a href={c.path}>Моделі в каталозі</a></p>
             </details>
           ))}
         </div>
         <div class="pics">{kindsOf(g.slug).map((c) => <Truck type={c.slug} />)}</div>
       </div>
       <h3 class="sub">{g.name}: порівняння характеристик</h3>
+<details class="fold" open><summary>Показати порівняння</summary>
       <table class="compare" style={`--n: ${kindsOf(g.slug).length}`}>
         <thead><tr><td></td>{kindsOf(g.slug).map((c) => <th scope="col"><span class="long">{c.name}</span><span class="brief" aria-hidden="true">{c.short}</span></th>)}</tr></thead>
         <tbody>
@@ -155,6 +156,7 @@ const faq = [
           ))}
         </tbody>
       </table>
+</details>
       <p class="foot-note">Орієнтовні діапазони. Ширину проходу вказано для європалети 800 × 1200 мм, габарити й АКБ за моделями каталогу. Точні значення залежать від моделі та комплектації.</p>
       <a class="btn line more" href={`/catalog/?group=${g.slug}`}>{g.name} в каталозі</a>
     </section>
@@ -167,6 +169,7 @@ const faq = [
     </div>
     {groups.map((g) => (
       <h3 class="sub">{g.name}</h3>
+<details class="fold" open><summary>Показати таблицю</summary>
       <table>
         <thead><tr><th>Тип</th><th>Де працює</th><th>Заправлення або заряджання</th><th>Переваги</th><th>Обмеження</th></tr></thead>
         <tbody>
@@ -181,9 +184,12 @@ const faq = [
           ))}
         </tbody>
       </table>
+</details>
     ))}
     <h3 class="sub">АКБ і зарядна станція для електричної техніки</h3>
+<details class="fold" open><summary>Показати поради про АКБ</summary>
     <dl class="options">{batteries.map(([title, text]) => <div><dt>{title}</dt><dd>{text}</dd></div>)}</dl>
+</details>
   </section>
 
   <section class="band panel" id="tasks">
@@ -222,6 +228,7 @@ const faq = [
     <div class="params">
       {params.map(([icon, title, text]) => <div><div class="param-head"><ParamIcon name={icon} /><h3>{title}</h3></div><p>{text}</p></div>)}
     </div>
+    <p class="act after"><a class="btn" href="/pidbir/">Підібрати за кількома запитаннями</a></p>
   </section>
 
   <section class="band" id="options">
@@ -231,7 +238,9 @@ const faq = [
     </div>
     {groups.map((g) => (
       <h3 class="sub">{g.name}</h3>
+<details class="fold" open><summary>Показати перелік</summary>
       <dl class="options">{options[g.slug].map(([title, text]) => <div><dt>{title}</dt><dd>{text}</dd></div>)}</dl>
+</details>
     ))}
   </section>
 
@@ -260,6 +269,9 @@ const faq = [
 </Base>
 
 <script>
+  // На телефоні довгі таблиці спершу згорнуто, щоб головна не була надто довгою.
+  if (matchMedia('(max-width: 620px)').matches) for (const d of document.querySelectorAll<HTMLDetailsElement>('.fold')) d.open = false;
+
   // Посилання на розгортний блок спершу відкриває його, а вже потім прокручує сторінку:
   // інакше сусідній блок згортається під час прокручування і ціль зміщується.
   const openTarget = (hash: string) => {

@@ -3,7 +3,7 @@ import { categories, groups } from '../data/categories.js';
 import { fuelChoices } from '../data/fuels.js';
 import { site } from '../data/site.js';
 ---
-<form id="lead" method="post" action="/api/lead">
+<form id="lead" data-lead method="post" action="/api/lead">
   {site.preview && <p class="note">Сайт у розробці: заявки з цієї форми ще не приймаються.</p>}
   <div class="trio who">
     <label>Ім'я<input id="lead-name" name="name" autocomplete="name" required maxlength="100" placeholder="Введіть ваше ім'я" /></label>
@@ -37,9 +37,8 @@ import { site } from '../data/site.js';
 </form>
 
 <script>
+  import '../scripts/lead-form.js';
   const form = document.querySelector<HTMLFormElement>('#lead')!;
-  const status = form.querySelector<HTMLElement>('.status')!;
-  const button = form.querySelector('button')!;
 
   const model = new URLSearchParams(location.search).get('model');
   if (model) (form.elements.namedItem('comment') as HTMLTextAreaElement).value = `Цікавить модель: ${model.slice(0, 80)}`;
@@ -51,36 +50,4 @@ import { site } from '../data/site.js';
     if (field instanceof HTMLInputElement) field.value = value;
     else if (field instanceof HTMLSelectElement && [...field.options].some((o) => o.value === value)) field.value = value;
   }
-
-  const show = (kind: string, text: string) => {
-    status.dataset.kind = kind;
-    status.textContent = text;
-    status.focus();
-  };
-
-  form.addEventListener('submit', async (event) => {
-    event.preventDefault();
-    button.disabled = true;
-    button.textContent = 'Надсилаємо…';
-    try {
-      const res = await fetch(form.action, {
-        method: 'POST',
-        headers: { Accept: 'application/json' },
-        body: new FormData(form),
-      });
-      const data = await res.json();
-      // Успіх показуємо лише тоді, коли сервер підтвердив, що CRM прийняла заявку.
-      if (res.ok && data.ok === true) {
-        form.reset();
-        show('ok', data.message);
-      } else {
-        show('error', data.message);
-      }
-    } catch {
-      show('error', "Заявку не надіслано. Перевірте з'єднання і спробуйте ще раз, введені дані збережено у формі.");
-    } finally {
-      button.disabled = false;
-      button.textContent = 'Надіслати заявку';
-    }
-  });
 </script>

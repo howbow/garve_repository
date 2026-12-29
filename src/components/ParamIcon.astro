@@ -9,6 +9,9 @@ const { name } = Astro.props;
   {name === 'aisle' && <g><path d="M4 6v36M13 6v36M4 14h9M4 27h9M4 40h9M35 6v36M44 6v36M35 14h9M35 27h9M35 40h9" /><path class="hot" d="M17 24h14M21 20l-4 4 4 4M27 20l4 4-4 4" /></g>}
   {name === 'floor' && <g><path d="M4 34h13l12-8h15M4 42h40" /><path class="hot" d="M24 5v12M24 5a3 3 0 0 0-3 3v7a5 5 0 1 0 6 0V8a3 3 0 0 0-3-3z" /></g>}
   {name === 'shifts' && <g><circle cx="24" cy="24" r="15" /><path d="M24 15v9l6 4" /><path class="hot" d="M42 17A19 19 0 0 0 9 12M9 5v7h7M6 31a19 19 0 0 0 33 5M39 43v-7h-7" /></g>}
+  {name === 'gate' && <g><path d="M4 43V6h40v37M10 43V12h28v31M4 43h40" /><path class="hot" d="M24 17v21M19 22l5-5 5 5M19 33l5 5 5-5" /></g>}
+  {name === 'battery' && <g><path d="M5 15h38v26H5zM11 15V9h8v6M29 15V9h8v6" /><path class="hot" d="M12 28h8M16 24v8M28 28h8" /></g>}
+  {name === 'tyre' && <g><circle cx="24" cy="24" r="19" /><circle cx="24" cy="24" r="6" /><circle class="hot" cx="24" cy="24" r="12" /></g>}
 </svg>
 <style>
   .param-icon { flex: none; width: 48px; height: 48px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }

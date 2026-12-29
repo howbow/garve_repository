@@ -16,7 +16,8 @@ const links = [
   ['/#warehouse', 'Складська техніка'],
   ['/#fuel', 'Пальне й АКБ'],
   ['/#tasks', 'Рішення'],
-  ['/#selection', 'Підбір'],
+  ['/pidbir/', 'Підбір'],
+  ['/articles/', 'Статті'],
   ['/#options', 'Комплектація'],
   ['/#process', 'Порядок роботи'],
   ['/#faq', 'Запитання'],
@@ -42,7 +43,7 @@ const links = [
     <header class="band top">
       <button class="burger" type="button" popovertarget="menu" aria-label="Відкрити меню"><i></i><i></i><i></i></button>
       <Logo />
-      <nav class="links" aria-label="Розділи сайту">{links.filter(([href]) => !['/#selection', '/#options', '/#process', '/#request'].includes(href)).map(([href, text]) => <a href={href} aria-current={current(href)}>{text}</a>)}</nav>
+      <nav class="links" aria-label="Розділи сайту">{links.filter(([href]) => !['/#tasks', '/#faq', '/#options', '/#process', '/#request'].includes(href)).map(([href, text]) => <a href={href} aria-current={current(href)}>{text}</a>)}</nav>
       {tel && <a class="tel" href={tel}>{site.phone}</a>}
       <a class="btn line" href="/#request">Залишити заявку</a>
     </header>
@@ -52,17 +53,21 @@ const links = [
       {tel && <a href={tel}>{site.phone}</a>}
     </nav>
     <main id="main"><slot /></main>
+    <div id="compare-bar" role="region" aria-label="Порівняння моделей" hidden><p role="status"></p><a class="btn" href="/compare/">Порівняти</a><button class="plain" type="button">Очистити</button></div>
     <footer class="band foot">
       <Logo />
       <nav aria-label="Меню внизу сторінки">{links.map(([href, text]) => <a href={href}>{text}</a>)}</nav>
       <address>
         {footerPhone ? <a class="big" href={dial(footerPhone)}>{footerPhone}</a> : site.preview && <span>Тут буде телефон</span>}
         {site.email ? <a href={`mailto:${site.email}`}>{site.email}</a> : site.preview && <span>Тут буде пошта</span>}
+        {site.telegram && <a href={site.telegram} rel="noopener" target="_blank">Telegram</a>}
+        {site.viber && <a href={`viber://chat?number=${encodeURIComponent(site.viber)}`}>Viber</a>}
         {site.address ? <span>{site.address}</span> : site.preview && <span>Тут буде адреса</span>}
       </address>
       <p>© {new Date().getFullYear()} {site.name}</p>
     </footer>
     <script>
+      import '../scripts/compare.js';
       const top = document.querySelector('.top')!;
       const onScroll = () => top.classList.toggle('scrolled', scrollY > 40);
       addEventListener('scroll', onScroll, { passive: true });

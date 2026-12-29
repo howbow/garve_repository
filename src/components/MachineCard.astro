@@ -1,0 +1,25 @@
+---
+// Картка конкретної машини на сторінці моделі. Дані в src/data/machines.js.
+import { Image } from 'astro:assets';
+import { euro, statuses } from '../data/machines.js';
+const { machine: m, title } = Astro.props;
+const files = import.meta.glob('../photos/machines/*.{jpg,jpeg,png,webp}', { eager: true, import: 'default' });
+const photos = Object.entries(files).filter(([path]) => path.split('/').pop().replace(/-\d+\.\w+$/, '') === m.id)
+  .sort(([a], [b]) => a.localeCompare(b, 'en', { numeric: true })).map(([, file]) => file);
+const rows = [
+  ['Рік випуску', m.year], ['Мотогодини', m.hours?.toLocaleString('uk-UA')], ['Щогла', m.mast],
+  ['Висота підйому', m.height && `${String(m.height).replace('.', ',')} м`],
+  ['Висота зі складеною щоглою', m.mastHeight && `${m.mastHeight.toLocaleString('uk-UA')} мм`],
+  ['Вільний хід вил', m.freeLift == null ? null : m.freeLift ? 'є' : 'немає'],
+  ['АКБ', m.battery], ['Зарядна станція', m.charger == null ? null : m.charger ? 'у комплекті' : 'немає'],
+  ['Комплектація', m.equipment?.join(', ')], ['Стан', m.condition], ['Гарантія', m.warranty],
+].filter(([, v]) => v);
+---
+<li class="machine" id={`machine-${m.id}`}>
+  {photos.length > 0 && <div class="shots">{photos.map((p, i) => <Image src={p} alt={`${title}, № ${m.id}, фото ${i + 1}`} widths={[420, 840]} sizes="(max-width: 620px) 84vw, 420px" loading="lazy" />)}</div>}
+  <p class="badge" data-status={m.status}>{statuses[m.status]}</p>
+  <h3>{title}, № {m.id}</h3>
+  <p class="price">{m.price == null ? 'Ціна за запитом' : euro(m.price)}{m.price != null && m.vat != null && <small>{m.vat ? 'з ПДВ' : 'без ПДВ'}</small>}</p>
+  <dl>{rows.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+  <a class="btn" href="#ask" data-machine={m.id}>Запитати про машину</a>
+</li>

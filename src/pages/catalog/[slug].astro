@@ -1,8 +1,11 @@
 ---
 import Base from '../../layouts/Base.astro';
+import MachineCard from '../../components/MachineCard.astro';
 import ModelPicture from '../../components/ModelPicture.astro';
+import QuickForm from '../../components/QuickForm.astro';
 import { categories, groups } from '../../data/categories.js';
 import { classes } from '../../data/classes.js';
+import { offersOf, priceOf } from '../../data/machines.js';
 import { models } from '../../data/models.js';
 import { specsOf } from '../../data/specs.js';
 import { site } from '../../data/site.js';
@@ -14,23 +17,32 @@ const category = categories.find((c) => c.slug === item.category);
 const group = groups.find((g) => g.slug === item.group);
 const others = models.filter((m) => m.brand === item.brand && m.series === item.series && m !== item);
 const specs = [['Клас', cls.name], ['Серія', item.series], ...specsOf(item)];
-const ask = new URLSearchParams({ category: item.category, model: item.title });
-// У формі є лише пальне й батарея, тому ручний привід не передаємо.
-if (item.fuels.length === 1 && item.fuels[0] !== 'manual') ask.set('fuel', item.fuels[0]);
+const offers = offersOf(item.slug);
 ---
 <Base title={`${item.title}: характеристики | ${site.name}`} description={`${item.title}, ${cls.name.toLowerCase()}: вантажопідйомність, висота підйому, ширина проходу, габарити, ${item.group === 'forklifts' ? 'шини' : 'колеса'}${item.battery ? ', АКБ, зарядна станція' : ''} та поради для вибору вживаної машини.`}>
   <section class="band product">
     <nav class="crumbs" aria-label="Шлях">
-      <a href="/catalog/">Каталог</a> <span aria-hidden="true">/</span> <a href={`/catalog/?group=${group.slug}`}>{group.name}</a> <span aria-hidden="true">/</span> <a href={`/catalog/?type=${category.slug}`}>{category.name}</a> <span aria-hidden="true">/</span> <a href={`/catalog/?type=${category.slug}&brand=${encodeURIComponent(item.brand)}`}>{item.brand}</a>
+      <a href="/catalog/">Каталог</a> <span aria-hidden="true">/</span> <a href={`/catalog/?group=${group.slug}`}>{group.name}</a> <span aria-hidden="true">/</span> <a href={category.path}>{category.name}</a> <span aria-hidden="true">/</span> <a href={`${category.path}?brand=${encodeURIComponent(item.brand)}`}>{item.brand}</a>
     </nav>
     <div class="pics"><ModelPicture item={item} large /></div>
     <div>
       <h1>{item.title}</h1>
       <p>{cls.text}</p>
-      <a class="btn" href={`/?${ask}#request`}>Запитати про цю модель</a>
+      <div class="buy">
+        <p class="price">{priceOf(offers)}</p>
+        <p>{offers.length ? <a href="#machines">Доступних машин: {offers.length}</a> : 'Залежить від року, мотогодин, щогли та стану батареї. Залиште номер, щоб дізнатися ціну й варіанти.'}</p>
+        <QuickForm item={item} />
+      </div>
+      <h2>Характеристики</h2>
       <dl>{specs.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
     </div>
   </section>
+  {offers.length > 0 && (
+    <section class="band" id="machines">
+      <h2>Машини цієї моделі</h2>
+      <ul class="grid machines">{offers.map((m) => <MachineCard machine={m} title={item.title} />)}</ul>
+    </section>
+  )}
   <section class="band panel advice">
     <div><h2>Коли обирати</h2><ul>{cls.choose.map((t) => <li>{t}</li>)}</ul></div>
     <div><h2>Що перевірити у вживаної</h2><ul>{cls.check.map((t) => <li>{t}</li>)}</ul></div>

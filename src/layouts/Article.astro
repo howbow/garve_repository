@@ -1,0 +1,21 @@
+---
+import Base from './Base.astro';
+import { articles } from '../data/articles.js';
+import { categories } from '../data/categories.js';
+import { site } from '../data/site.js';
+const { title, description, kinds } = Astro.props.frontmatter;
+const rest = articles.filter((a) => a.title !== title);
+---
+<Base title={`${title} | ${site.name}`} description={description}>
+  <article class="band text">
+    <nav class="crumbs" aria-label="Шлях"><a href="/articles/">Статті</a></nav>
+    <h1>{title}</h1>
+    <p class="lead">{description}</p>
+    <slot />
+    <p class="kinds-nav">{categories.filter((c) => kinds.includes(c.slug)).map((c) => <a href={c.path}>{c.name}</a>)}<a href="/pidbir/">Підібрати техніку</a></p>
+  </article>
+  <section class="band panel">
+    <h2>Інші статті</h2>
+    <ul class="others">{rest.map((a) => <li><a href={a.url}>{a.title}</a><span>{a.description}</span></li>)}</ul>
+  </section>
+</Base>

@@ -1,0 +1,70 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../data/site.js';
+---
+<Base title={`Порівняння моделей | ${site.name}`} description="Характеристики вибраних моделей поруч: вантажопідйомність, висота підйому, прохід, габарити, шини й АКБ.">
+  <section class="band page-head">
+    <nav class="crumbs" aria-label="Шлях"><a href="/catalog/">Каталог</a></nav>
+    <h1>Порівняння моделей</h1>
+    <p id="hint">Натисніть «Порівняти» на картках у каталозі: тут з'являться до трьох моделей.</p>
+  </section>
+  <section class="band results">
+    <label class="check" id="only" hidden><input type="checkbox" /><span>Показати лише відмінності</span></label>
+    <table class="compare" id="table" hidden></table>
+    <p class="act"><a class="btn line more" href="/catalog/">До каталогу</a></p>
+  </section>
+</Base>
+<script>
+  import { classes } from '../data/classes.js';
+  import { offersOf, priceOf } from '../data/machines.js';
+  import { models } from '../data/models.js';
+  import { specsOf } from '../data/specs.js';
+  import { setCompare } from '../scripts/compare.js';
+
+  const table = document.querySelector<HTMLTableElement>('#table')!;
+  const only = document.querySelector<HTMLElement>('#only')!;
+  const box = only.querySelector('input')!;
+  const el = (tag: string, text = '', attrs: Record<string, string> = {}) => {
+    const node = document.createElement(tag);
+    node.textContent = text;
+    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+    return node;
+  };
+  const same: Record<string, string> = { 'Тип шин': 'Шини або колеса', 'Тип коліс': 'Шини або колеса' };
+  let slugs = (new URLSearchParams(location.search).get('m') ?? '').split(',');
+
+  const draw = () => {
+    const items = [...new Set(slugs)].map((s) => models.find((m) => m.slug === s)!).filter(Boolean).slice(0, 3);
+    slugs = items.map((m) => m.slug);
+    history.replaceState(null, '', slugs.length ? `?m=${slugs.join(',')}` : location.pathname);
+    table.hidden = !items.length;
+    only.hidden = items.length < 2;
+    document.querySelector<HTMLElement>('#hint')!.hidden = items.length > 1;
+    if (!items.length) return;
+    const data = items.map((m) => new Map([['Клас', classes[m.cls as keyof typeof classes].name], ...specsOf(m), ['Ціна', priceOf(offersOf(m.slug))]].map(([k, v]) => [same[k] ?? k, v])));
+    const keys = [...new Set(data.flatMap((d) => [...d.keys()]))].filter((k) => k !== 'Ціна').concat('Ціна');
+    const head = el('tr');
+    head.append(el('td'), ...items.map((m) => {
+      const th = el('th', '', { scope: 'col' });
+      const off = el('button', 'Прибрати', { type: 'button', class: 'plain', 'aria-label': `Прибрати ${m.title}` });
+      off.addEventListener('click', () => { slugs = slugs.filter((s) => s !== m.slug); setCompare(slugs); draw(); });
+      th.append(el('a', m.title, { href: `/catalog/${m.slug}/` }), off);
+      return th;
+    }));
+    const body = el('tbody');
+    for (const k of keys) {
+      const values = data.map((d) => d.get(k) ?? 'немає');
+      const differs = new Set(values).size > 1;
+      if (box.checked && items.length > 1 && !differs) continue;
+      const tr = el('tr', '', items.length > 1 && differs ? { class: 'differs' } : {});
+      tr.append(el('th', k, { scope: 'row' }), ...values.map((v, i) => el('td', v, { 'data-label': items[i].title })));
+      body.append(tr);
+    }
+    const thead = el('thead');
+    thead.append(head);
+    table.style.setProperty('--n', String(items.length));
+    table.replaceChildren(thead, body);
+  };
+  box.addEventListener('change', draw);
+  draw();
+</script>

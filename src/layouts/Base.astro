@@ -1,0 +1,45 @@
+---
+import '@fontsource-variable/sofia-sans/wght.css';
+import '@fontsource-variable/sofia-sans-condensed/wght.css';
+import '../styles/global.css';
+import { site } from '../data/site.js';
+const { title, description } = Astro.props;
+---
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#ff6b2c" />
+    {site.preview && <meta name="robots" content="noindex" />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <a class="skip" href="#main">До основного вмісту</a>
+    <header class="band top">
+      <a class="logo" href="/">{site.name}</a>
+      <nav aria-label="Головне меню">
+        <a href="/#equipment">Техніка</a>
+        <a href="/#process">Як працюємо</a>
+        <a href="/#request">Заявка</a>
+      </nav>
+    </header>
+    <main id="main"><slot /></main>
+    <footer class="band foot">
+      <div>
+        <p class="logo">{site.name}</p>
+        <p>Складська техніка</p>
+      </div>
+      <address>
+        {site.phone ? <a href={`tel:${site.phone.replace(/[^+\d]/g, '')}`}>{site.phone}</a> : site.preview && <span>Тут буде телефон</span>}
+        {site.email ? <a href={`mailto:${site.email}`}>{site.email}</a> : site.preview && <span>Тут буде пошта</span>}
+        {site.address ? <span>{site.address}</span> : site.preview && <span>Тут буде адреса</span>}
+      </address>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,58 @@
+---
+import Base from '../layouts/Base.astro';
+import Warehouse from '../components/Warehouse.astro';
+import Truck from '../components/Truck.astro';
+import RequestForm from '../components/RequestForm.astro';
+import { categories } from '../data/categories.js';
+import { site } from '../data/site.js';
+
+const steps = [
+  ['Ви залишаєте заявку', 'Достатньо імені й телефону. Якщо знаєте вагу вантажу та висоту підйому, вкажіть їх одразу.'],
+  ['Ми уточнюємо умови', 'Ширина проходів, підлога, кількість змін, робота в приміщенні чи надворі.'],
+  ['Ви отримуєте пропозицію', 'Техніка під ваші умови з поясненням, чому підходить саме вона.'],
+];
+---
+<Base
+  title={`Складська техніка: підбір під ваш склад | ${site.name}`}
+  description="Гідравлічні візки, штабелери, навантажувачі та річтраки. Залиште заявку, і ми підберемо техніку під ваш вантаж, висоту стелажів і ширину проходів."
+>
+  <section class="hero">
+    <div class="band">
+      <h1>Складська техніка під ваш вантаж і ваші стелажі</h1>
+      <div>
+        <p>Розкажіть, що і на яку висоту потрібно піднімати. Ми підберемо техніку, яка впорається і пройде у ваших проходах.</p>
+        <a class="btn" href="#request">Залишити заявку</a>
+      </div>
+    </div>
+    <Warehouse />
+  </section>
+
+  <section class="band" id="equipment">
+    <h2>Яка техніка вам потрібна</h2>
+    <ul class="kinds">
+      {categories.map((c) => (
+        <li>
+          <Truck type={c.slug} />
+          <h3>{c.name}</h3>
+          <p>{c.text}</p>
+          <a href="#request" data-pick={c.slug}>Запитати<span class="sr"> про {c.name.toLowerCase()}</span></a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="band process" id="process">
+    <h2>Від заявки до техніки на складі</h2>
+    <ol>
+      {steps.map(([title, text]) => <li><h3>{title}</h3><p>{text}</p></li>)}
+    </ol>
+  </section>
+
+  <section class="band request" id="request">
+    <div>
+      <h2>Залишити заявку</h2>
+      <p>Не впевнені, що саме потрібно? Опишіть вантаж і приміщення своїми словами, цього досить для початку.</p>
+    </div>
+    <RequestForm />
+  </section>
+</Base>

@@ -1,0 +1,70 @@
+---
+import { categories } from '../data/categories.js';
+import { site } from '../data/site.js';
+---
+<form id="lead" method="post" action="/api/lead">
+  {site.preview && <p class="note">Сайт у розробці: заявки з цієї форми ще не приймаються.</p>}
+  <div class="pair">
+    <label>Ім'я<input id="lead-name" name="name" autocomplete="name" required maxlength="100" /></label>
+    <label>Телефон<input id="lead-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required maxlength="30" placeholder="+380" /></label>
+  </div>
+  <label>Вид техніки
+    <select id="lead-category" name="category">
+      <option value="">Допоможіть обрати</option>
+      {categories.map((c) => <option value={c.slug}>{c.name}</option>)}
+    </select>
+  </label>
+  <div class="pair">
+    <label>Вага вантажу, кг<input id="lead-load" name="load" type="number" inputmode="numeric" min="1" max="100000" /><small>Необов'язково</small></label>
+    <label>Висота підйому, м<input id="lead-height" name="height" type="number" inputmode="decimal" min="0" max="50" step="any" /><small>Необов'язково</small></label>
+  </div>
+  <label>Коментар<textarea id="lead-comment" name="comment" rows="3" maxlength="2000"></textarea></label>
+  <div class="trap" aria-hidden="true"><label>Не заповнюйте це поле<input name="website" tabindex="-1" autocomplete="off" /></label></div>
+  <label class="check"><input id="lead-consent" name="consent" type="checkbox" value="yes" required /><span>Погоджуюся на обробку моїх даних, щоб зі мною зв'язалися щодо заявки</span></label>
+  <button class="btn" type="submit">Надіслати заявку</button>
+  <p class="status" role="status" tabindex="-1"></p>
+</form>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('#lead')!;
+  const status = form.querySelector<HTMLElement>('.status')!;
+  const button = form.querySelector('button')!;
+
+  document.querySelectorAll<HTMLElement>('[data-pick]').forEach((link) =>
+    link.addEventListener('click', () => {
+      form.querySelector<HTMLSelectElement>('[name=category]')!.value = link.dataset.pick!;
+    }),
+  );
+
+  const show = (kind: string, text: string) => {
+    status.dataset.kind = kind;
+    status.textContent = text;
+    status.focus();
+  };
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    button.disabled = true;
+    button.textContent = 'Надсилаємо…';
+    try {
+      const res = await fetch(form.action, {
+        method: 'POST',
+        headers: { Accept: 'application/json' },
+        body: new FormData(form),
+      });
+      const data = await res.json();
+      // Успіх показуємо лише тоді, коли сервер підтвердив, що CRM прийняла заявку.
+      if (res.ok && data.ok === true) {
+        form.reset();
+        show('ok', data.message);
+      } else {
+        show('error', data.message);
+      }
+    } catch {
+      show('error', "Заявку не надіслано. Перевірте з'єднання і спробуйте ще раз, введені дані збережено у формі.");
+    } finally {
+      button.disabled = false;
+      button.textContent = 'Надіслати заявку';
+    }
+  });
+</script>

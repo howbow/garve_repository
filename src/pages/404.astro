@@ -1,0 +1,11 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../data/site.js';
+---
+<Base title={`Сторінку не знайдено | ${site.name}`} description="Такої сторінки немає.">
+  <section class="band">
+    <h1>Такої сторінки немає</h1>
+    <p style="margin: 16px 0 28px">Можливо, її перенесли або в адресі є помилка.</p>
+    <a class="btn" href="/">На головну</a>
+  </section>
+</Base>

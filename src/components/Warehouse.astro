@@ -1,0 +1,63 @@
+---
+// Сцена на першому екрані: стелажі та річтрак між ними.
+import Truck from './Truck.astro';
+const bay = 176, floor = 400;
+const levels = [388, 272, 156];
+// Висоти двох вантажів у кожній комірці; 0: порожнє місце.
+const loads = [
+  [[70, 52], [58, 74], [74, 40]],
+  [[48, 72], [74, 0], [44, 66]],
+  [[74, 60], [40, 70], [66, 66]],
+  [[66, 66], [0, 58], [70, 50]],
+];
+const wide = Array.from({ length: 5 }, (_, i) => i);
+const left = wide.map((i) => 640 - (i + 1) * bay);
+const right = wide.map((i) => 1010 + i * bay);
+const bays = [...left, ...right];
+---
+<svg class="scene" viewBox="0 0 1600 440" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Річтрак ставить палету на стелаж складу">
+  <defs>
+    <linearGradient id="far" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7a3d" /><stop offset="1" stop-color="#e9531a" /></linearGradient>
+  </defs>
+  <!-- дальній ряд у проході -->
+  <g fill="url(#far)">
+    {[655, 745, 835, 925, 1000].map((x) => <rect x={x} y="96" width="7" height="304" />)}
+    {[170, 246, 322].map((y) => <rect x="640" y={y} width="370" height="6" />)}
+    {[668, 700, 760, 792, 850, 884, 940, 968].map((x, i) => [170, 246, 322, 400].map((y, j) => {
+      const h = 26 + ((i * 7 + j * 11) % 4) * 8;
+      return <rect x={x} y={y - h} width="26" height={h} />;
+    }))}
+  </g>
+  <rect y={floor} width="1600" height="40" fill="#16204a" />
+  <rect y={floor} width="1600" height="5" fill="#3553c4" />
+  {bays.map((x, b) => (
+    <g>
+      {levels.map((y, l) => (
+        <g>
+          {loads[(b * 3 + l) % 4][l].map((h, k) => {
+            const w = 66, bx = x + 16 + k * 78;
+            return h > 0 && (
+              <g>
+                <rect x={bx - 2} y={y - 9} width={w + 4} height="4" fill="#a8703a" />
+                <path d={`M${bx} ${y - 5}h9v5h-9zM${bx + 28} ${y - 5}h9v5h-9zM${bx + 57} ${y - 5}h9v5h-9z`} fill="#8a5828" />
+                <rect x={bx} y={y - 9 - h} width={w} height={h} fill={(b + k + l) % 5 === 0 ? '#f4f1ea' : '#e3b27a'} />
+                <rect x={bx + w - 18} y={y - 9 - h} width="18" height={h} fill={(b + k + l) % 5 === 0 ? '#d3d3dc' : '#c68f55'} />
+                <rect x={bx + 21} y={y - 9 - h} width="9" height="14" fill={(b + k + l) % 5 === 0 ? '#3553c4' : '#f6dcb8'} />
+              </g>
+            );
+          })}
+          <rect x={x} y={y} width={bay} height="12" fill="#2743ad" />
+          <rect x={x} y={y + 8} width={bay} height="4" fill="#16204a" />
+        </g>
+      ))}
+    </g>
+  ))}
+  {[...new Set(bays.flatMap((x) => [x, x + bay]))].map((x) => (
+    <g>
+      <rect x={x - 6} y="40" width="12" height="360" fill="#3553c4" />
+      <rect x={x + 2} y="40" width="4" height="360" fill="#16204a" />
+      <rect x={x - 11} y="394" width="22" height="6" fill="#16204a" />
+    </g>
+  ))}
+  <Truck type="reach-trucks" x="652" y="112" width="378" height="299" style="--truck:#fff" />
+</svg>

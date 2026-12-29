@@ -1,1 +1,20 @@
 # garve_repository
+
+Сайт компанії зі складською технікою: Astro на Cloudflare Pages.
+
+## Запуск
+
+- `npm install`
+- `npm run dev`: сторінки з миттєвим оновленням, без серверної функції форми
+- `npm run preview`: зібраний сайт разом із функцією форми, як на Cloudflare
+- `npm test`: перевірка обробки заявок
+
+## Cloudflare Pages
+
+Команда збірки `npm run build`, папка результату `dist`. Версію Node задає `.node-version`.
+
+## Де що міняти
+
+- `src/data/site.js`: назва, контакти, режим `preview`
+- `src/data/categories.js`: види техніки
+- `server/crm.js`: передавання заявок до CRM. Поки CRM не підключено, форма чесно відповідає, що заявку не надіслано

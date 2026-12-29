@@ -1,0 +1,24 @@
+---
+// Навантажувач біля рампи. Тимчасова ілюстрація на місці фотографії.
+import Truck from './Truck.astro';
+---
+<svg class="aisle" viewBox="0 0 800 580" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="dock-w" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#56636f" /><stop offset="1" stop-color="#333d47" /></linearGradient>
+    <linearGradient id="dock-t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c3ced7" /><stop offset="1" stop-color="#8797a5" /></linearGradient>
+  </defs>
+  <rect width="800" height="580" fill="url(#dock-w)" />
+  {[60, 120, 180, 240, 300].map((y) => <path d={`M0 ${y}H800`} stroke="#2e3740" stroke-width="2" opacity=".5" />)}
+  <path d="M430 60h340v390H430z" fill="#161b21" />
+  <path d="M452 84h296v366H452z" fill="url(#dock-t)" />
+  <path d="M452 84l52 40v286l-52 40zM748 84l-52 40v286l52 40z" fill="#6d7d8b" />
+  <path d="M504 124h192v14H504z" fill="#fff" opacity=".8" />
+  <path d="M520 306h74v96h-74z" fill="#8a6540" /><path d="M520 306h22v96h-22z" fill="#6d4e30" />
+  <path d="M600 270h82v132h-82z" fill="#9c7349" /><path d="M600 270h24v132h-24z" fill="#7a5836" />
+  <path d="M514 402h176v9H514z" fill="#4b3520" />
+  <path d="M430 60h22v390h-22zM748 60h22v390h-22z" fill="#f6490f" />
+  <path d="M60 110h120v84H60z" fill="#aebbc6" /><path d="M118 110h4v84h-4z" fill="#2e3740" />
+  <path d="M0 450h800v130H0z" fill="#262e36" /><path d="M0 450h800v6H0z" fill="#6d7d8b" />
+  <ellipse cx="270" cy="528" rx="220" ry="16" fill="#0a0a0a" opacity=".45" />
+  <Truck type="forklifts" x="60" y="186" width="440" height="348" />
+</svg>

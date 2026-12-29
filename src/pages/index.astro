@@ -1,58 +1,121 @@
 ---
 import Base from '../layouts/Base.astro';
-import Warehouse from '../components/Warehouse.astro';
+import Aisle from '../components/Aisle.astro';
+import Dock from '../components/Dock.astro';
 import Truck from '../components/Truck.astro';
 import RequestForm from '../components/RequestForm.astro';
 import { categories } from '../data/categories.js';
 import { site } from '../data/site.js';
 
+const tasks = [
+  ['forklifts', 'Розвантаження', 'Зняти палети з машини, перевезти рампою чи майданчиком і поставити в зону приймання.'],
+  ['reach-trucks', 'Високі стелажі', 'Ставити й знімати палети на верхніх ярусах, коли проходи вузькі, а площа дорога.'],
+  ['pallet-trucks', 'Комплектація замовлень', 'Швидко переміщувати палети між зонами складу й торговим залом.'],
+  ['stackers', 'Невеликий склад', 'Піднімати палети на стелажі там, де великій машині не розвернутися.'],
+];
+const params = [
+  ['кг', 'Вага вантажу', 'Найважча палета, яку доведеться піднімати, разом із тарою.'],
+  ['м', 'Висота підйому', 'Рівень верхньої балки, на яку ставитимуть вантаж.'],
+  ['мм', 'Ширина проходу', 'Відстань між стелажами або палетами в найвужчому місці.'],
+];
 const steps = [
-  ['Ви залишаєте заявку', 'Достатньо імені й телефону. Якщо знаєте вагу вантажу та висоту підйому, вкажіть їх одразу.'],
-  ['Ми уточнюємо умови', 'Ширина проходів, підлога, кількість змін, робота в приміщенні чи надворі.'],
-  ['Ви отримуєте пропозицію', 'Техніка під ваші умови з поясненням, чому підходить саме вона.'],
+  ['Заявка', 'Ви залишаєте ім’я й телефон та коротко описуєте задачу.'],
+  ['Уточнення', 'Ми розпитуємо про вантаж, проходи, підлогу та режим роботи.'],
+  ['Підбір', 'Порівнюємо, яка техніка впорається з цими умовами.'],
+  ['Пропозиція', 'Ви отримуєте варіант із поясненням, чому підходить саме він.'],
+];
+const faq = [
+  ['Що потрібно знати, щоб підібрати техніку?', 'Вагу вантажу, висоту підйому та ширину проходів. Якщо чогось не знаєте, залиште поле порожнім і опишіть задачу словами.'],
+  ['Чим штабелер відрізняється від навантажувача?', 'Штабелер компактніший і розрахований на рівну підлогу в приміщенні. Навантажувач везе важчі вантажі та працює на рампі й надворі.'],
+  ['Коли потрібен річтрак?', 'Коли палети стоять високо, а проходи вузькі. Його щогла висувається вперед, тому для роботи йому потрібно менше місця, ніж навантажувачу з противагою.'],
+  ['Чому не можна обирати лише за вантажопідйомністю?', 'Що вище піднято вантаж і що далі його центр від щогли, то меншу вагу техніка може безпечно тримати. Тому вагу й висоту розглядають разом.'],
 ];
 ---
 <Base
-  title={`Складська техніка: підбір під ваш склад | ${site.name}`}
+  title={`${site.name}: складська техніка під ваш склад`}
   description="Гідравлічні візки, штабелери, навантажувачі та річтраки. Залиште заявку, і ми підберемо техніку під ваш вантаж, висоту стелажів і ширину проходів."
 >
   <section class="hero">
+    <Aisle w={1600} h={900} cx={960} eye={500} focal={900} half={2.7} tiers={5} bays={9} truck="reach-trucks" tx={0.49} ty={0.485} tw={0.3} seed={3} />
     <div class="band">
-      <h1>Складська техніка під ваш вантаж і ваші стелажі</h1>
+      <h1>Техніка, що рухає ваш склад</h1>
       <div>
         <p>Розкажіть, що і на яку висоту потрібно піднімати. Ми підберемо техніку, яка впорається і пройде у ваших проходах.</p>
         <a class="btn" href="#request">Залишити заявку</a>
       </div>
     </div>
-    <Warehouse />
   </section>
 
-  <section class="band" id="equipment">
-    <h2>Яка техніка вам потрібна</h2>
-    <ul class="kinds">
-      {categories.map((c) => (
-        <li>
-          <Truck type={c.slug} />
-          <h3>{c.name}</h3>
+  <section class="band kinds" id="equipment">
+    <div>
+      <h2>Складська техніка</h2>
+      {categories.map((c, i) => (
+        <details name="kinds" open={i === 0}>
+          <summary><h3>{c.name}</h3></summary>
           <p>{c.text}</p>
           <a href="#request" data-pick={c.slug}>Запитати<span class="sr"> про {c.name.toLowerCase()}</span></a>
+        </details>
+      ))}
+    </div>
+    <div class="pics">{categories.map((c) => <Truck type={c.slug} />)}</div>
+  </section>
+
+  <section class="band" id="tasks">
+    <div class="intro">
+      <h2>Рішення під задачу</h2>
+      <p>Почніть із того, що відбувається на вашому складі. Оберіть схожу задачу, і відповідний вид техніки одразу з’явиться в заявці.</p>
+    </div>
+    <ul class="cards">
+      {tasks.map(([slug, title, text], i) => (
+        <li>
+          <a href="#request" data-pick={slug}>
+            <div class="pic">
+              {i === 0 && <Dock />}
+              {i === 1 && <Aisle half={1.75} tiers={6} tier={1.35} eye={360} cx={430} truck={slug} tx={0.24} ty={0.3} tw={0.54} seed={5} />}
+              {i === 2 && <Aisle half={2.8} tiers={2} tier={1.5} eye={250} cx={300} bays={8} fog={[176, 188, 196]} truck={slug} tx={0.22} ty={0.35} tw={0.52} seed={8} />}
+              {i === 3 && <Aisle half={2.3} tiers={3} eye={290} cx={520} bays={4} fog={[186, 176, 164]} truck={slug} tx={0.2} ty={0.3} tw={0.54} seed={11} />}
+              <span class="go" aria-hidden="true"></span>
+            </div>
+            <h3>{title}</h3>
+            <p>{text}</p>
+          </a>
         </li>
       ))}
     </ul>
   </section>
 
-  <section class="band process" id="process">
-    <h2>Від заявки до техніки на складі</h2>
-    <ol>
-      {steps.map(([title, text]) => <li><h3>{title}</h3><p>{text}</p></li>)}
+  <section class="band">
+    <h2>Підбір за характеристиками</h2>
+    <div class="params">
+      <div class="lead">
+        <p>Три величини визначають, яка техніка вам підійде. Знаєте хоча б одну? Вкажіть її в заявці.</p>
+        <a class="btn line" href="#request">Вказати в заявці</a>
+      </div>
+      {params.map(([unit, title, text]) => <div><b>{unit}</b><h3>{title}</h3><p>{text}</p></div>)}
+    </div>
+  </section>
+
+  <section class="band" id="process">
+    <h2>Етапи роботи</h2>
+    <ol class="steps">
+      {steps.map(([title, text], i) => <li><b>0{i + 1}</b><div><h3>{title}</h3><p>{text}</p></div></li>)}
     </ol>
   </section>
 
   <section class="band request" id="request">
     <div>
-      <h2>Залишити заявку</h2>
-      <p>Не впевнені, що саме потрібно? Опишіть вантаж і приміщення своїми словами, цього досить для початку.</p>
+      <h2>Отримайте консультацію</h2>
+      <p>Залиште свої дані, і ми зв’яжемося з вами, щоб уточнити задачу.</p>
+      <RequestForm />
     </div>
-    <RequestForm />
+    <div class="art" aria-hidden="true">
+      <svg viewBox="0 0 178 435"><path d="M89 0v435L0 322V115zM131 58l47 74v138l-47 65z" fill="#cdd2d6" /></svg>
+      <Truck type="reach-trucks" />
+    </div>
+  </section>
+
+  <section class="band faq" id="faq">
+    <h2>Поширені запитання</h2>
+    {faq.map(([q, a], i) => <details name="faq" open={i === 0}><summary><h3>{q}</h3></summary><p>{a}</p></details>)}
   </section>
 </Base>

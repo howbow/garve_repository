@@ -20,6 +20,7 @@ export function parseLead(form) {
   const lead = {
     name: text(form, 'name', 100),
     phone: text(form, 'phone', 30),
+    email: text(form, 'email', 200),
     category: text(form, 'category', 50),
     load: number(form, 'load', 100000),
     height: number(form, 'height', 50),
@@ -29,6 +30,7 @@ export function parseLead(form) {
 
   if (!lead.name) return { error: "Вкажіть ім'я." };
   if (digits < 9 || digits > 15 || /[^\d\s()+.-]/.test(lead.phone)) return { error: 'Перевірте номер телефону.' };
+  if (lead.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(lead.email)) return { error: 'Перевірте адресу пошти.' };
   if (lead.category && !categories.some((c) => c.slug === lead.category)) return { error: 'Оберіть вид техніки зі списку.' };
   if (lead.load === undefined) return { error: 'Перевірте вагу вантажу.' };
   if (lead.height === undefined) return { error: 'Перевірте висоту підйому.' };

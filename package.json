@@ -12,8 +12,8 @@
     "test": "node --test tests/*.test.js"
   },
   "dependencies": {
-    "@fontsource-variable/sofia-sans": "^6.0.0",
-    "@fontsource-variable/sofia-sans-condensed": "^6.0.0",
+    "@fontsource-variable/montserrat": "^6.0.1",
+    "@fontsource/michroma": "^6.0.1",
     "astro": "^7.5.4"
   },
   "devDependencies": {

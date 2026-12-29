@@ -1,9 +1,18 @@
 ---
-import '@fontsource-variable/sofia-sans/wght.css';
-import '@fontsource-variable/sofia-sans-condensed/wght.css';
+import '@fontsource-variable/montserrat/wght.css';
+import '@fontsource/michroma/latin-400.css';
 import '../styles/global.css';
+import Logo from '../components/Logo.astro';
 import { site } from '../data/site.js';
 const { title, description } = Astro.props;
+const tel = site.phone && `tel:${site.phone.replace(/[^+\d]/g, '')}`;
+const links = [
+  ['/#equipment', 'Техніка'],
+  ['/#tasks', 'Задачі'],
+  ['/#process', 'Як працюємо'],
+  ['/#faq', 'Поширені запитання'],
+  ['/#request', 'Залишити заявку'],
+];
 ---
 <!doctype html>
 <html lang="uk">
@@ -15,31 +24,39 @@ const { title, description } = Astro.props;
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
-    <meta name="theme-color" content="#ff6b2c" />
+    <meta name="theme-color" content="#2e3740" />
     {site.preview && <meta name="robots" content="noindex" />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   </head>
   <body>
     <a class="skip" href="#main">До основного вмісту</a>
     <header class="band top">
-      <a class="logo" href="/">{site.name}</a>
-      <nav aria-label="Головне меню">
-        <a href="/#equipment">Техніка</a>
-        <a href="/#process">Як працюємо</a>
-        <a href="/#request">Заявка</a>
-      </nav>
+      <button class="burger" type="button" popovertarget="menu" aria-label="Відкрити меню"><i></i><i></i><i></i></button>
+      <Logo />
+      {tel && <a class="tel" href={tel}>{site.phone}</a>}
+      <a class="btn line" href="/#request">Залишити заявку</a>
     </header>
+    <nav id="menu" popover aria-label="Головне меню">
+      <button class="close" type="button" popovertarget="menu" popovertargetaction="hide" aria-label="Закрити меню">×</button>
+      {links.map(([href, text]) => <a href={href}>{text}</a>)}
+      {tel && <a href={tel}>{site.phone}</a>}
+    </nav>
     <main id="main"><slot /></main>
     <footer class="band foot">
-      <div>
-        <p class="logo">{site.name}</p>
-        <p>Складська техніка</p>
-      </div>
+      <Logo />
+      <nav aria-label="Меню внизу сторінки">{links.map(([href, text]) => <a href={href}>{text}</a>)}</nav>
       <address>
-        {site.phone ? <a href={`tel:${site.phone.replace(/[^+\d]/g, '')}`}>{site.phone}</a> : site.preview && <span>Тут буде телефон</span>}
+        {tel ? <a class="big" href={tel}>{site.phone}</a> : site.preview && <span>Тут буде телефон</span>}
         {site.email ? <a href={`mailto:${site.email}`}>{site.email}</a> : site.preview && <span>Тут буде пошта</span>}
         {site.address ? <span>{site.address}</span> : site.preview && <span>Тут буде адреса</span>}
       </address>
+      <p>© {new Date().getFullYear()} {site.name}</p>
     </footer>
+    <script>
+      const menu = document.querySelector<HTMLElement>('#menu')!;
+      menu.addEventListener('click', (e) => {
+        if ((e.target as HTMLElement).closest('a')) menu.hidePopover();
+      });
+    </script>
   </body>
 </html>

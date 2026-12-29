@@ -3,7 +3,7 @@ export class CrmNotConfigured extends Error {}
 /**
  * Єдине місце, де заявка передається до CRM.
  *
- * lead: { name, phone, category, load, height, comment }
+ * lead: { name, phone, email, category, load, height, comment }
  * env:  змінні середовища Cloudflare Pages (ключ CRM зберігайте там, а не в коді: репозиторій публічний)
  *
  * Функція має завершитися без помилки, лише якщо CRM підтвердила, що прийняла заявку.

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { handleLead } from '../server/lead.js';
 import { sendLead } from '../server/crm.js';
 
-const valid = { name: 'Тест', phone: '+380 44 000 00 00', category: 'stackers', load: '1200', height: '3,5', comment: '', consent: 'yes' };
+const valid = { name: 'Тест', phone: '+380 44 000 00 00', email: 'test@example.com', category: 'stackers', load: '1200', height: '3,5', comment: '', consent: 'yes' };
 
 const submit = async (fields, send) => {
   const body = new FormData();
@@ -22,7 +22,7 @@ test('правильна заявка доходить до CRM', async () => {
   let got;
   const r = await submit(valid, async (lead) => { got = lead; });
   assert.equal(r.ok, true);
-  assert.deepEqual(got, { name: 'Тест', phone: '+380 44 000 00 00', category: 'stackers', load: 1200, height: 3.5, comment: '' });
+  assert.deepEqual(got, { name: 'Тест', phone: '+380 44 000 00 00', email: 'test@example.com', category: 'stackers', load: 1200, height: 3.5, comment: '' });
 });
 
 test('збій CRM не видається за успіх', async () => {
@@ -35,6 +35,7 @@ for (const [name, change] of Object.entries({
   "порожнє ім'я": { name: ' ' },
   'короткий телефон': { phone: '123' },
   'літери в телефоні': { phone: 'abc380440000000' },
+  'хибна пошта': { email: 'test@' },
   'невідома категорія': { category: 'x' },
   "від'ємна вага": { load: '-5' },
   'немає згоди': { consent: '' },

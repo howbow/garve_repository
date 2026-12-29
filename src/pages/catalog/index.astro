@@ -2,62 +2,73 @@
 import Base from '../../layouts/Base.astro';
 import Truck from '../../components/Truck.astro';
 import { categories } from '../../data/categories.js';
-import { classes, fuelNames, specsOf } from '../../data/classes.js';
+import { classes, fuelNames } from '../../data/classes.js';
+import { brands, models } from '../../data/models.js';
+import { specsOf } from '../../data/specs.js';
 import { site } from '../../data/site.js';
 ---
 <Base
   title={`Каталог складської техніки та підбір за характеристиками | ${site.name}`}
-  description="Класи візків, штабелерів, навантажувачів і річтраків. Підбір за вагою вантажу, висотою підйому, шириною проходу, пальним та умовами роботи."
+  description="Моделі візків, штабелерів, навантажувачів і річтраків, поширені на вторинному ринку Європи. Підбір за вагою вантажу, висотою підйому, шириною проходу, пальним та умовами роботи."
 >
   <section class="band page-head">
     <h1>Каталог складської техніки</h1>
-    <p>Вкажіть умови складу, і в каталозі залишаться класи техніки, які їм відповідають. Достатньо одного параметра.</p>
+    <p>Моделі, поширені на вторинному ринку Європи. Вкажіть умови складу, і залишаться ті, що їм відповідають. Достатньо одного параметра.</p>
   </section>
 
   <form class="band panel filter" id="filter" aria-label="Підбір за характеристиками">
     <label>Вага, кг<input id="f-load" name="load" inputmode="decimal" maxlength="8" placeholder="напр. 1500" autocomplete="off" /></label>
     <label>Висота підйому, м<input id="f-height" name="height" inputmode="decimal" maxlength="8" placeholder="напр. 4,5" autocomplete="off" /></label>
     <label>Прохід, м<input id="f-aisle" name="aisle" inputmode="decimal" maxlength="8" placeholder="напр. 2,8" autocomplete="off" /></label>
+    <label>Марка<select id="f-brand" name="brand"><option value="">Усі марки</option>{brands.map((b) => <option value={b}>{b}</option>)}</select></label>
     <label>Вид техніки<select id="f-type" name="type"><option value="">Усі види</option>{categories.map((c) => <option value={c.slug}>{c.name}</option>)}</select></label>
-    <label>Пальне або живлення<select id="f-fuel" name="fuel"><option value="">Будь-яке</option>{Object.entries(fuelNames).map(([v, n]) => <option value={v}>{n}</option>)}</select></label>
+    <label>Живлення<select id="f-fuel" name="fuel"><option value="">Будь-яке</option>{Object.entries(fuelNames).map(([v, n]) => <option value={v}>{n}</option>)}</select></label>
     <label>Де працює<select id="f-place" name="place"><option value="">Не важливо</option><option value="indoor">У приміщенні</option><option value="outdoor">Надворі</option><option value="both">І там, і там</option></select></label>
   </form>
 
   <section class="band results">
-    <h2 class="sr">Класи техніки</h2>
+    <h2 class="sr">Моделі</h2>
     <div class="found">
-      <p id="count" role="status">Класів техніки: {classes.length}</p>
+      <p id="count" role="status">Моделей: {models.length}</p>
       <button id="reset" class="plain" type="button" hidden>Скинути умови</button>
     </div>
     <ul class="grid" id="list">
-      {classes.map((c) => (
-        <li data-slug={c.slug}>
-          <div class="pic"><Truck type={c.category} /></div>
-          <h3><a href={`/catalog/${c.slug}/`}>{c.name}</a></h3>
-          <p class="check-note" hidden>Ширину проходу для цього класу треба уточнити.</p>
-          <dl>{specsOf(c).map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+      {models.map((m, i) => (
+        <li data-slug={m.slug} class:list={{ later: i >= 24 }}>
+          <div class="pic"><Truck type={m.category} /></div>
+          <h3><a href={`/catalog/${m.slug}/`}>{m.title}</a></h3>
+          <p class="kind">{classes[m.cls].name}</p>
+          <p class="check-note" hidden></p>
+          <dl>{specsOf(m).slice(0, 4).map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
         </li>
       ))}
     </ul>
+    <button id="more" class="btn line more" type="button" hidden>Показати ще</button>
     <div id="empty" hidden>
-      <h3>Під ці умови типового класу немає</h3>
-      <p>Спробуйте змінити один із параметрів або <a id="ask" href="/#request">надішліть умови у заявці</a>: можливе спеціальне виконання.</p>
+      <h3>Під ці умови моделі в каталозі немає</h3>
+      <p>Спробуйте змінити один із параметрів або <a id="ask" href="/#request">надішліть умови у заявці</a>: каталог охоплює не всі моделі.</p>
     </div>
-    <p class="foot-note">Наведено типові межі класів, а не дані конкретних моделей. Прохід вказано для європалети 800 × 1200 мм. Що вищий підйом, то менша допустима вага, тому остаточно перевіряють таблицю вантажопідйомності моделі. Зображення схематичні.</p>
+    <p class="foot-note">Це довідник моделей, а не перелік машин у наявності. Висоту вказано для найвищої щогли серії. Що вищий підйом, то менша допустима вага. Прохід наведено для європалети 800 × 1200 мм. Точні значення залежать від комплектації машини. Зображення схематичні. Назви марок належать їхнім власникам.</p>
   </section>
 </Base>
 
 <script>
-  import { classes } from '../../data/classes.js';
+  import { models } from '../../data/models.js';
   import { match, readNumber } from '../../data/match.js';
 
   const form = document.querySelector<HTMLFormElement>('#filter')!;
   const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const PAGE = 24;
+  let limit = PAGE;
+  const cards = new Map([...document.querySelectorAll<HTMLElement>('#list > li')].map((li) => [li.dataset.slug, li]));
+  const notes: Record<string, string> = { height: 'висоту підйому', aisle: 'ширину проходу' };
   const numeric = ['load', 'height', 'aisle'];
   const fields = [...form.elements] as (HTMLInputElement | HTMLSelectElement)[];
 
+  let current: Record<string, any> = {};
   const update = () => {
     const need: Record<string, any> = {};
+    current = need;
     const query = new URLSearchParams();
     let wrong = false;
     for (const field of fields) {
@@ -71,14 +82,18 @@ import { site } from '../../data/site.js';
     }
 
     let shown = 0;
-    for (const item of classes) {
-      const card = document.querySelector<HTMLElement>(`[data-slug="${item.slug}"]`)!;
-      const result = match(item, need as any);
-      card.hidden = result === 'no';
-      card.querySelector<HTMLElement>('.check-note')!.hidden = result !== 'check';
-      if (result !== 'no') shown++;
+    for (const item of models) {
+      const card = cards.get(item.slug)!;
+      const { fits, check } = match(item, need as any);
+      if (fits) shown++;
+      card.hidden = !fits || shown > limit;
+      card.classList.remove('later');
+      const note = card.querySelector<HTMLElement>('.check-note')!;
+      note.hidden = !check.length;
+      note.textContent = check.length ? `Уточніть ${check.map((k) => notes[k]).join(' і ')}` : '';
     }
-    $('count').textContent = (query.size ? `Підходить класів: ${shown} із ${classes.length}` : `Класів техніки: ${classes.length}`)
+    $('more').hidden = shown <= limit;
+    $('count').textContent = (query.size ? `Підходить моделей: ${shown} із ${models.length}` : `Моделей: ${models.length}`)
       + (wrong ? '. Виділене поле не враховано: введіть число.' : '');
     $('reset').hidden = !fields.some((f) => f.value);
     $('empty').hidden = shown > 0;
@@ -88,6 +103,7 @@ import { site } from '../../data/site.js';
     if (ask.has('type')) ask.set('category', ask.get('type')!);
     ask.delete('type');
     ask.delete('place');
+    ask.delete('brand');
     $<HTMLAnchorElement>('ask').href = `/${ask.size ? `?${ask}` : ''}#request`;
   };
 
@@ -98,8 +114,14 @@ import { site } from '../../data/site.js';
     if (field instanceof HTMLSelectElement && ![...field.options].some((o) => o.value === value)) continue;
     field.value = value;
   }
-  form.addEventListener('input', update);
+  form.addEventListener('input', () => { limit = PAGE; update(); });
+  $('more').addEventListener('click', () => {
+    const next = models.filter((m) => match(m, current as any).fits)[limit];
+    limit += PAGE;
+    update();
+    cards.get(next?.slug)?.querySelector('a')?.focus();
+  });
   form.addEventListener('submit', (e) => { e.preventDefault(); update(); });
-  $('reset').addEventListener('click', () => { for (const f of fields) f.value = ''; update(); fields[0].focus(); });
+  $('reset').addEventListener('click', () => { for (const f of fields) f.value = ''; limit = PAGE; update(); fields[0].focus(); });
   update();
 </script>

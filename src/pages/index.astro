@@ -79,7 +79,7 @@ const faq = [
   description="Гідравлічні візки, штабелери, вилкові навантажувачі та річтраки: характеристики, відмінності й підбір за вагою вантажу, висотою підйому та шириною проходу."
 >
   <section class="hero">
-    <Aisle w={1600} h={900} cx={1060} eye={470} focal={860} half={2.6} tiers={5} bays={9} truck="reach-trucks" tx={0.52} ty={0.42} tw={0.32} seed={3} />
+    <Aisle w={1600} h={900} cx={1060} eye={470} focal={860} half={2.6} tiers={5} bays={9} truck="reach-trucks" tw={0.32} foot={758} dx={28} seed={3} />
     <div class="band">
       <h1>Складська техніка, підібрана під умови вашого складу</h1>
       <div>
@@ -100,7 +100,7 @@ const faq = [
             <p><b>Пальне або живлення:</b> {spec(c, 'Пальне або живлення')}.</p>
             <p><b>Підходить:</b> {c.fits}.</p>
             <p><b>Обмеження:</b> {c.limits}.</p>
-            <p><a href={`/catalog/?type=${c.slug}`}>Дивитися в каталозі</a></p>
+            <p><a href={`/catalog/?type=${c.slug}`}>Моделі в каталозі</a></p>
           </details>
         ))}
       </div>
@@ -119,7 +119,7 @@ const faq = [
       </tbody>
     </table>
     <p class="foot-note">Наведено орієнтовні діапазони для кожного типу. Ширину проходу вказано для європалети 800 × 1200 мм. Точні значення залежать від моделі.</p>
-    <a class="btn line more" href="/catalog/">Підібрати за характеристиками</a>
+    <a class="btn line more" href="/catalog/">Перейти до каталогу моделей</a>
   </section>
 
   <section class="band panel" id="fuel">
@@ -153,9 +153,9 @@ const faq = [
         <article>
           <div class="pic">
             {i === 0 && <Dock />}
-            {i === 1 && <Aisle w={1400} h={520} half={1.9} tiers={6} tier={1.3} eye={330} cx={720} truck={slug} tx={0.32} ty={0.27} tw={0.3} seed={5} />}
-            {i === 2 && <Aisle w={1400} h={520} half={3} tiers={2} tier={1.5} eye={230} cx={620} bays={8} truck={slug} tx={0.33} ty={0.3} tw={0.28} seed={8} />}
-            {i === 3 && <Aisle w={1400} h={520} half={2.6} tiers={3} eye={260} cx={800} bays={4} truck={slug} tx={0.32} ty={0.27} tw={0.3} seed={11} />}
+            {i === 1 && <Aisle w={1400} h={520} half={2.3} tiers={6} tier={1.3} eye={215} cx={700} truck={slug} tw={0.29} foot={480} seed={5} />}
+            {i === 2 && <Aisle w={1400} h={520} half={3} tiers={2} tier={1.5} eye={200} cx={660} bays={8} truck={slug} tw={0.28} foot={455} seed={8} />}
+            {i === 3 && <Aisle w={1400} h={520} half={2.8} tiers={3} eye={210} cx={740} bays={4} truck={slug} tw={0.29} foot={470} seed={11} />}
             <a class="go" href={`#${slug}`} aria-label={`Докладніше про техніку для задачі: ${title}`}></a>
           </div>
           <h3>{title}</h3>

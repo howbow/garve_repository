@@ -2,39 +2,46 @@
 import Base from '../../layouts/Base.astro';
 import Truck from '../../components/Truck.astro';
 import { categories } from '../../data/categories.js';
-import { classes, specsOf } from '../../data/classes.js';
+import { classes } from '../../data/classes.js';
+import { models } from '../../data/models.js';
+import { specsOf } from '../../data/specs.js';
 import { site } from '../../data/site.js';
 
-export const getStaticPaths = () => classes.map((item) => ({ params: { slug: item.slug }, props: { item } }));
+export const getStaticPaths = () => models.map((item) => ({ params: { slug: item.slug }, props: { item } }));
 const { item } = Astro.props;
+const cls = classes[item.cls];
 const category = categories.find((c) => c.slug === item.category);
-const others = classes.filter((c) => c.category === item.category && c.slug !== item.slug);
+const others = models.filter((m) => m.brand === item.brand && m.series === item.series && m !== item);
+const specs = [['Клас', cls.name], ['Серія', item.series], ...specsOf(item)];
+const ask = new URLSearchParams({ category: item.category, model: item.title });
 // У формі є лише пальне й батарея, тому ручний привід не передаємо.
-const fuel = item.fuels.length === 1 && item.fuels[0] !== 'manual' ? `&fuel=${item.fuels[0]}` : '';
+if (item.fuels.length === 1 && item.fuels[0] !== 'manual') ask.set('fuel', item.fuels[0]);
 ---
-<Base title={`${item.name}: характеристики та вибір | ${site.name}`} description={item.text}>
+<Base title={`${item.title}: характеристики | ${site.name}`} description={`${item.title}, ${cls.name.toLowerCase()}: вантажопідйомність, висота підйому, ширина проходу та поради для вибору вживаної машини.`}>
   <section class="band product">
     <nav class="crumbs" aria-label="Шлях">
-      <a href="/catalog/">Каталог</a> <span aria-hidden="true">/</span> <a href={`/catalog/?type=${category.slug}`}>{category.name}</a>
+      <a href="/catalog/">Каталог</a> <span aria-hidden="true">/</span> <a href={`/catalog/?type=${category.slug}`}>{category.name}</a> <span aria-hidden="true">/</span> <a href={`/catalog/?type=${category.slug}&brand=${encodeURIComponent(item.brand)}`}>{item.brand}</a>
     </nav>
-    <div class="pics"><Truck type={item.category} style="visibility:visible" /></div>
+    <div class="pics"><Truck type={item.category} style="visibility:visible" /><small>Схематичне зображення</small></div>
     <div>
-      <h1>{item.name}</h1>
-      <p>{item.text}</p>
-      <dl>{specsOf(item).map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-      <a class="btn" href={`/?category=${item.category}${fuel}#request`}>Запитати про цю техніку</a>
+      <h1>{item.title}</h1>
+      <p>{cls.text}</p>
+      <dl>{specs.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+      <a class="btn" href={`/?${ask}#request`}>Запитати про цю модель</a>
     </div>
   </section>
   <section class="band panel advice">
-    <div><h2>Коли обирати</h2><ul>{item.choose.map((t) => <li>{t}</li>)}</ul></div>
-    <div><h2>Що перевірити</h2><ul>{item.check.map((t) => <li>{t}</li>)}</ul></div>
-    <div><h2>Коли не підходить</h2><p>{item.avoid}</p></div>
+    <div><h2>Коли обирати</h2><ul>{cls.choose.map((t) => <li>{t}</li>)}</ul></div>
+    <div><h2>Що перевірити у вживаної</h2><ul>{cls.check.map((t) => <li>{t}</li>)}</ul></div>
+    <div><h2>Коли не підходить</h2><p>{cls.avoid}</p></div>
   </section>
   <section class="band">
-    <h2>Порівняйте з іншими</h2>
-    <ul class="others">
-      {others.map((c) => <li><a href={`/catalog/${c.slug}/`}>{c.name}</a><span>{c.load}; {c.height}</span></li>)}
-    </ul>
-    <p class="foot-note">Наведено типові межі класу, а не дані конкретної моделі. Зображення схематичне.</p>
+    {others.length > 0 && (
+      <h2>Інші моделі серії</h2>
+      <ul class="others">
+        {others.map((m) => <li><a href={`/catalog/${m.slug}/`}>{m.title}</a><span>{specsOf(m).slice(0, 3).map(([, v]) => v).join(' · ')}</span></li>)}
+      </ul>
+    )}
+    <p class="foot-note">Висоту вказано для найвищої щогли серії, у конкретної машини вона може бути меншою. Що вищий підйом, то менша допустима вага. Прохід наведено для європалети 800 × 1200 мм{cls.name.includes('платформою') && ', зі складеною платформою'}. <a href={item.source} rel="noopener nofollow" target="_blank">Технічні дані моделі</a>.</p>
   </section>
 </Base>

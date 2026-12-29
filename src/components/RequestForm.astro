@@ -41,6 +41,9 @@ import { site } from '../data/site.js';
   const status = form.querySelector<HTMLElement>('.status')!;
   const button = form.querySelector('button')!;
 
+  const model = new URLSearchParams(location.search).get('model');
+  if (model) (form.elements.namedItem('comment') as HTMLTextAreaElement).value = `Цікавить модель: ${model.slice(0, 80)}`;
+
   // Каталог передає сюди вибрані умови в адресі сторінки.
   for (const [key, value] of new URLSearchParams(location.search)) {
     if (!['category', 'fuel', 'load', 'height', 'aisle'].includes(key)) continue;

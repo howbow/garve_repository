@@ -2,42 +2,50 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { classes, fuelNames } from '../src/data/classes.js';
 import { categories } from '../src/data/categories.js';
+import { models } from '../src/data/models.js';
 import { match, readNumber } from '../src/data/match.js';
 
-const find = (need, result = 'yes') => classes.filter((c) => match(c, need) === result).map((c) => c.slug);
+const find = (need) => models.filter((m) => match(m, need).fits).map((m) => m.title);
 
-test('без вимог показано всі класи', () => assert.equal(find({}).length, classes.length));
+test('без вимог показано всі моделі', () => assert.equal(find({}).length, models.length));
 
-test('дані класів узгоджені', () => {
-  assert.equal(new Set(classes.map((c) => c.slug)).size, classes.length);
-  for (const c of classes) {
-    assert.ok(categories.some((k) => k.slug === c.category), c.slug);
-    assert.ok(c.fuels.every((f) => fuelNames[f]), c.slug);
+test('дані моделей узгоджені', () => {
+  assert.equal(new Set(models.map((m) => m.slug)).size, models.length);
+  for (const m of models) {
+    assert.ok(classes[m.cls] && categories.some((k) => k.slug === m.category), m.title);
+    assert.ok(m.fuels.every((f) => fuelNames[f]), m.title);
+    assert.ok(m.load >= 1000 && m.load <= 5000, m.title);
+    assert.ok(m.height === null || (m.height > 0 && m.height <= 13), m.title);
+    assert.ok(m.aisle === null || (m.aisle > 1.5 && m.aisle < 5), m.title);
+    assert.match(m.source, /^https:\/\//, m.title);
   }
 });
 
-test('високі стелажі й вузький прохід: річтрак, багатоходовий треба уточнити', () => {
-  assert.deepEqual(find({ load: 1200, height: 9, aisle: 2.8 }), ['reach-truck']);
-  assert.deepEqual(find({ load: 1200, height: 9, aisle: 2.8 }, 'check'), ['multi-directional-reach-truck']);
+test('високі стелажі й вузький прохід дають лише річтраки', () => {
+  const found = models.filter((m) => match(m, { load: 1500, height: 10, aisle: 2.8 }).fits);
+  assert.ok(found.some((m) => m.title === 'Jungheinrich ETV 216'));
+  assert.ok(found.every((m) => m.category === 'reach-trucks'));
 });
 
-test('вага й висота перевіряються разом', () => {
-  assert.ok(find({ load: 1000, height: 1 }).includes('manual-stacker'));
-  assert.ok(!find({ load: 1000, height: 1.6 }).includes('manual-stacker'));
-  assert.ok(!find({ load: 2500, height: 10 }).includes('reach-truck'));
+test('невідоме значення не відкидає модель, а потребує уточнення', () => {
+  const q20 = models.find((m) => m.model === 'ETV Q20');
+  assert.deepEqual(match(q20, { aisle: 2.8 }), { fits: true, check: ['aisle'] });
+  assert.deepEqual(match(q20, { height: 9 }), { fits: true, check: [] });
 });
 
-test('межа проходу включна', () => {
-  assert.ok(find({ aisle: 2.7 }).includes('reach-truck'));
-  assert.ok(!find({ aisle: 2.6 }).includes('reach-truck'));
+test('межі включні', () => {
+  assert.ok(find({ aisle: 2.72, load: 1400, height: 10.7 }).includes('Jungheinrich ETV 214'));
+  assert.ok(!find({ aisle: 2.71 }).includes('Jungheinrich ETV 214'));
+  assert.ok(!find({ load: 1401 }).includes('Jungheinrich ETV 214'));
 });
 
-test('робота всередині й надворі', () => {
-  assert.deepEqual(find({ place: 'both' }), ['electric-forklift-4-wheel', 'lpg-forklift']);
-  assert.ok(find({ place: 'outdoor', fuel: 'diesel' }).includes('diesel-forklift'));
+test('дизель не пропонується для приміщення, газова версія тієї ж машини пропонується', () => {
+  assert.ok(find({ place: 'indoor' }).includes('Linde H30 D/T'));
+  assert.ok(find({ fuel: 'lpg', place: 'both' }).includes('Linde H30 D/T'));
+  assert.deepEqual(find({ fuel: 'diesel', place: 'indoor' }), []);
 });
 
-test('неможливі вимоги нічого не дають', () => assert.deepEqual(find({ load: 9000 }), []));
+test('фільтр марки', () => assert.ok(find({ brand: 'STILL' }).every((t) => t.startsWith('STILL'))));
 
 test('числа з комою та пробілом', () => {
   assert.equal(readNumber('4,5'), 4.5);

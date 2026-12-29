@@ -4,7 +4,7 @@ import Truck from './Truck.astro';
 const {
   w = 800, h = 580, cx = w * 0.55, eye = h * 0.52, focal = h * 1.25,
   half = 1.9, tiers = 4, tier = 1.5, bay = 2.6, bays = 7, near = 1.5,
-  fog = [206, 224, 232], truck, tx = 0.3, ty = 0.36, tw = 0.5, seed = 1, class: cls,
+  fog = [206, 224, 232], truck, tw = 0.3, foot = h * 0.9, dx = 0, seed = 1, class: cls,
 } = Astro.props;
 const FLOOR = -1.5;
 const far = near + bay * bays;
@@ -41,6 +41,13 @@ for (let b = bays - 1; b >= 0; b--) {
     shapes.push([quad(X, FLOOR, top + 0.1, z1, z1 + 0.11), tone([14, 78, 98], z1)]);
   }
 }
+// Машина стоїть на підлозі проходу: foot задає рівень коліс, dx зсуває її від осі проходу.
+const size = w * tw;
+const left = cx + dx - size / 2;
+if (truck) {
+  const free = (half - 0.2) * ((foot - eye) / -FLOOR); // відстань від осі до стелажа на рівні коліс
+  if (left < cx - free || left + size > cx + free) throw new Error(`Техніка ${truck} не вміщується у прохід: збільште half або зменште tw`);
+}
 const lamps = Array.from({ length: bays }, (_, i) => near + i * bay + 1.2);
 const id = `aisle-${seed}`;
 ---
@@ -62,8 +69,8 @@ const id = `aisle-${seed}`;
   {shapes.map(([d, fill]) => <path d={d} fill={fill} />)}
   {truck && (
     <g>
-      <ellipse cx={w * (tx + tw / 2)} cy={h * ty + w * tw * 0.75} rx={w * tw * 0.48} ry={w * tw * 0.035} fill="#0c2a35" opacity=".28" />
-      <Truck type={truck} x={w * tx} y={h * ty} width={w * tw} height={w * tw * (190 / 240)} />
+      <ellipse cx={cx + dx} cy={foot} rx={w * tw * 0.48} ry={w * tw * 0.035} fill="#0c2a35" opacity=".28" />
+      <Truck type={truck} x={left} y={foot - size * 0.745} width={w * tw} height={w * tw * (190 / 240)} />
     </g>
   )}
 </svg>

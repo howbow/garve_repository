@@ -13,6 +13,17 @@ const { type, ...rest } = Astro.props;
       <circle cx="202" cy="170" r="10" class="wheel" /><circle cx="202" cy="170" r="3.5" class="hub" />
     </g>
   )}
+  {type === 'electric-pallet-trucks' && (
+    <g>
+      <path d="M50 96 24 58M15 64l16-12" class="line" stroke-width="7" />
+      <path d="M96 148h122q6 0 6 7v5H96z" class="dark" />
+      <path d="M38 164V102q0-12 12-12h38q10 0 10 10v64z" class="body" />
+      <path d="M38 138h60v26H38z" class="shade" />
+      <path d="M52 100h34v32H52z" class="cell" /><path d="M72 102 61 117h7l-3 12 12-16h-8z" class="bolt" />
+      <circle cx="60" cy="166" r="14" class="wheel" /><circle cx="60" cy="166" r="5" class="hub" />
+      <circle cx="204" cy="170" r="10" class="wheel" /><circle cx="204" cy="170" r="3.5" class="hub" />
+    </g>
+  )}
   {type === 'stackers' && (
     <g>
       <path d="M52 100 22 66M14 72l14-13" class="line" stroke-width="7" />

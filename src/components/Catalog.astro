@@ -2,7 +2,7 @@
 // Фільтри й список моделей. category: сторінка одного виду техніки, без неї: увесь каталог із двома вкладками.
 import Field from './Field.astro';
 import ModelCard from './ModelCard.astro';
-import { categories, groups } from '../data/categories.js';
+import { categories, groups, partsOf } from '../data/categories.js';
 import { fuelNames } from '../data/classes.js';
 import { machines } from '../data/machines.js';
 import { brands, models } from '../data/models.js';
@@ -22,7 +22,7 @@ const first = category ? scope.length : scope.filter((m) => m.group === groups[0
     <fieldset class="tabs">
       <legend class="sr">Розділ каталогу</legend>
       {groups.map((g, i) => (
-        <label><input type="radio" name="group" value={g.slug} checked={i === 0} /><b>{g.name} <span>{models.filter((m) => m.group === g.slug).length}</span></b><small>{categories.filter((c) => c.group === g.slug).map((c) => c.short).join(', ')}</small></label>
+        <label><input type="radio" name="group" value={g.slug} checked={i === 0} /><b>{g.name} <span>{models.filter((m) => m.group === g.slug).length}</span></b><small>{partsOf(g).map(([part, , list]) => (part ? `${part.toLowerCase()}: ` : '') + list.map((c) => c.short).join(', ')).join('; ')}</small></label>
       ))}
     </fieldset>
   )}

@@ -58,7 +58,14 @@ test('навантажувачі та складська техніка не з�
   const warehouse = models.filter((m) => match(m, { group: 'warehouse' }).fits);
   assert.equal(forklifts.length + warehouse.length, models.length);
   assert.ok(forklifts.every((m) => m.category.endsWith('-forklifts')));
-  assert.ok(warehouse.every((m) => ['pallet-trucks', 'stackers', 'reach-trucks'].includes(m.category)));
+  assert.ok(warehouse.every((m) => ['electric-pallet-trucks', 'pallet-trucks', 'stackers', 'reach-trucks'].includes(m.category)));
+});
+
+test('складську техніку поділено на електричну й гідравлічну', () => {
+  for (const m of models.filter((x) => x.group === 'warehouse')) {
+    const { drive } = categories.find((c) => c.slug === m.category);
+    assert.equal(drive, m.battery ? 'electric' : 'hydraulic', m.title);
+  }
 });
 
 test('окремого газового пального немає', () => {

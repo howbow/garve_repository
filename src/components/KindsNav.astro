@@ -1,0 +1,7 @@
+---
+// Посилання на сторінки видів техніки, складська окремо електрична й гідравлічна. except: вид, який не показувати.
+import { groups, partsOf } from '../data/categories.js';
+const { except, label } = Astro.props;
+const parts = groups.flatMap(partsOf).map(([, name, kinds]) => [name, kinds.filter((c) => c !== except)]).filter(([, kinds]) => kinds.length);
+---
+<nav class="kinds-parts" aria-label={label}>{parts.map(([name, kinds]) => <div><h3>{name}</h3><p class="kinds-nav">{kinds.map((c) => <a href={c.path}>{c.name}</a>)}</p></div>)}</nav>

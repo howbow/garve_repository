@@ -15,7 +15,7 @@ const links = [
   ['/catalog/', 'Каталог'],
   ['/#forklifts', 'Навантажувачі'],
   ['/#warehouse', 'Складська техніка'],
-  ['/zhyvlennia/', 'Пальне й АКБ'],
+  ['/#advice', 'Що врахувати під час вибору', 'Що врахувати'],
   ['/rishennia/', 'Рішення'],
   ['/pidbir/', 'Підбір'],
   ['/articles/', 'Статті'],
@@ -46,7 +46,7 @@ const links = [
     <header class="band top">
       <button class="burger" type="button" popovertarget="menu" aria-label="Відкрити меню"><i></i><i></i><i></i></button>
       <Logo />
-      <nav class="links" aria-label="Розділи сайту">{links.filter(([href]) => !['/rishennia/', '/#faq', '/komplektatsiia/', '/#process', '/#request'].includes(href)).map(([href, text]) => <a href={href} aria-current={current(href)}>{text}</a>)}</nav>
+      <nav class="links" aria-label="Розділи сайту">{links.filter(([href]) => !['/rishennia/', '/#faq', '/komplektatsiia/', '/#process', '/#request'].includes(href)).map(([href, text, short]) => <a href={href} aria-current={current(href)}>{short ?? text}</a>)}</nav>
       {tel && <a class="tel" href={tel}>{site.phone}</a>}
       <a class="btn line" href="/#request">Залишити заявку</a>
     </header>

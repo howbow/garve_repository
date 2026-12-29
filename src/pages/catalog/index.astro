@@ -1,12 +1,12 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Catalog from '../../components/Catalog.astro';
-import { categories } from '../../data/categories.js';
+import KindsNav from '../../components/KindsNav.astro';
 import { site } from '../../data/site.js';
 ---
 <Base
   title={`Каталог навантажувачів і складської техніки | ${site.name}`}
-  description="Електричні, дизельні та газ-бензинові навантажувачі й окремо складська техніка: візки, штабелери, річтраки. Габарити, шини, АКБ і підбір за вагою, висотою та шириною проходу."
+  description="Електричні, дизельні та газ-бензинові навантажувачі й окремо складська техніка: електричні візки, штабелери, річтраки та гідравлічні візки. Габарити, шини, АКБ і підбір за вагою, висотою та шириною проходу."
 >
   <section class="band page-head">
     <h1>Каталог навантажувачів і складської техніки</h1>
@@ -15,6 +15,6 @@ import { site } from '../../data/site.js';
   <Catalog />
   <section class="band panel">
     <h2>Види техніки</h2>
-    <nav class="kinds-nav" aria-label="Види техніки">{categories.map((c) => <a href={c.path}>{c.name}</a>)}</nav>
+    <KindsNav label="Види техніки" />
   </section>
 </Base>

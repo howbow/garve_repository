@@ -1,6 +1,7 @@
 ---
 // Окрема сторінка для кожного виду техніки: /richtraky/, /shtabelery/ тощо.
 import Base from '../layouts/Base.astro';
+import KindsNav from '../components/KindsNav.astro';
 import Catalog from '../components/Catalog.astro';
 import { categories, groups } from '../data/categories.js';
 import { classes } from '../data/classes.js';
@@ -27,7 +28,7 @@ const useful = articles.filter((a) => a.kinds.includes(c.slug));
   </section>
   <section class="band">
     <h2>Інші види техніки</h2>
-    <nav class="kinds-nav" aria-label="Інші види техніки">{categories.filter((k) => k !== c).map((k) => <a href={k.path}>{k.name}</a>)}</nav>
+    <KindsNav except={c} label="Інші види техніки" />
   </section>
   {useful.length > 0 && (
     <section class="band panel">

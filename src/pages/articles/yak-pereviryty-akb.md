@@ -3,7 +3,7 @@ layout: ../../layouts/Article.astro
 order: 2
 title: Як перевірити АКБ вживаної електричної техніки
 description: Що подивитися на батареї, які документи попросити та як оцінити машину під навантаженням.
-kinds: [electric-forklifts, reach-trucks, stackers, pallet-trucks]
+kinds: [electric-forklifts, reach-trucks, stackers, electric-pallet-trucks]
 ---
 Тягова батарея становить помітну частину вартості електричної машини. Тому перевіряйте її окремо від самої машини.
 

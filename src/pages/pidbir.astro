@@ -1,0 +1,119 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../data/site.js';
+// Значення відповідей ті самі, що й у фільтрах каталогу. Порожнє означає «не знаю».
+const steps = [
+  ['work', 'Що робитиме машина?', '', [['stack', 'Ставити палети на стелажі'], ['move', 'Перевозити палети без підйому на стелаж'], ['unload', 'Розвантажувати транспорт'], ['', 'Ще не знаю']]],
+  ['place', 'Де вона працюватиме?', '', [['indoor', 'У приміщенні'], ['outdoor', 'Надворі'], ['both', 'І там, і там'], ['', 'Ще не знаю']]],
+  ['load', 'Скільки важить найважча палета?', 'Разом із тарою.', [['1000', 'До 1 т'], ['1500', 'До 1,5 т'], ['2000', 'До 2 т'], ['3000', 'До 3 т'], ['5000', 'До 5 т'], ['', 'Ще не знаю']]],
+  ['height', 'На яку висоту піднімати вантаж?', 'Рівень верхньої балки стелажа.', [['3', 'До 3 м'], ['4.5', 'До 4,5 м'], ['6', 'До 6 м'], ['9', 'До 9 м'], ['12', 'До 12 м'], ['', 'Ще не знаю']]],
+  ['aisle', 'Який найвужчий прохід?', 'Відстань між палетами, а не між стійками.', [['2.3', '2,3 м'], ['2.8', '2,8 м'], ['3', '3 м'], ['3.5', '3,5 м'], ['4', '4 м або ширше'], ['', 'Ще не знаю']]],
+];
+---
+<Base title={`Підбір складської техніки за кількома запитаннями | ${site.name}`} description="Кілька запитань про вантаж, стелажі та проходи, і ви побачите, які види техніки та моделі підходять.">
+  <section class="band page-head">
+    <h1>Підбір техніки</h1>
+    <p>Дайте відповідь на кілька запитань. Якщо чогось не знаєте, оберіть «Ще не знаю».</p>
+  </section>
+  <section class="band panel">
+    <form id="quiz" class="quiz">
+      <p class="step" role="status"></p>
+      {steps.map(([name, title, hint, options], i) => (
+        <fieldset data-step={name} hidden={i > 0}>
+          <legend>{title}</legend>
+          {hint && <p>{hint}</p>}
+          <div class="answers">{options.map(([value, text]) => <label><input type="radio" name={name} value={value} autocomplete="off" /><span>{text}</span></label>)}</div>
+        </fieldset>
+      ))}
+      <div id="result" hidden tabindex="-1"></div>
+      <p class="act"><button id="back" class="btn line" type="button" hidden>Назад</button><button id="next" class="btn" type="submit">Далі</button></p>
+    </form>
+  </section>
+</Base>
+<script>
+  import { categories } from '../data/categories.js';
+  import { match } from '../data/match.js';
+  import { models } from '../data/models.js';
+
+  const form = document.querySelector<HTMLFormElement>('#quiz')!;
+  const sets = [...form.querySelectorAll<HTMLFieldSetElement>('fieldset')];
+  const result = form.querySelector<HTMLElement>('#result')!;
+  const back = form.querySelector<HTMLButtonElement>('#back')!;
+  const next = form.querySelector<HTMLButtonElement>('#next')!;
+  const counter = form.querySelector<HTMLElement>('.step')!;
+  // Які види техніки беруться за таку роботу.
+  const kinds: Record<string, string[]> = {
+    move: ['pallet-trucks', 'electric-forklifts', 'engine-forklifts'],
+    stack: ['stackers', 'reach-trucks', 'electric-forklifts', 'engine-forklifts'],
+    unload: ['electric-forklifts', 'engine-forklifts'],
+  };
+  let at = 0;
+  const answer = (name: string) => form.querySelector<HTMLInputElement>(`[name=${name}]:checked`)?.value ?? '';
+  // Для перевезення без підйому висоту не питаємо.
+  const path = () => sets.filter((s) => s.dataset.step !== 'height' || answer('work') !== 'move');
+
+  const el = (tag: string, text = '', attrs: Record<string, string> = {}) => {
+    const node = document.createElement(tag);
+    node.textContent = text;
+    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+    return node;
+  };
+  const params = () => {
+    const query = new URLSearchParams();
+    for (const s of path()) if (s.dataset.step !== 'work' && answer(s.dataset.step!)) query.set(s.dataset.step!, answer(s.dataset.step!));
+    return query;
+  };
+  const matching = (skip = '') => {
+    const q = Object.fromEntries([...params()].filter(([k]) => k !== skip));
+    const need: any = { type: kinds[answer('work')], place: q.place };
+    for (const k of ['load', 'height', 'aisle']) if (q[k]) need[k] = Number(q[k]);
+    return models.filter((m) => match(m, need).fits);
+  };
+
+  const showResult = () => {
+    const found = matching();
+    const query = params();
+    const list = el('ul', '', { class: 'others' });
+    for (const c of categories) {
+      const n = found.filter((m) => m.category === c.slug).length;
+      if (!n) continue;
+      const li = el('li');
+      li.append(el('a', `${c.name}: ${n}`, { href: `${c.path}?${query}` }), el('span', c.text));
+      list.append(li);
+    }
+    // Нічого не знайдено: показуємо, яка саме умова заважає.
+    if (!found.length) {
+      const words: Record<string, string> = { place: 'місця роботи', load: 'ваги', height: 'висоти', aisle: 'ширини проходу' };
+      for (const k of query.keys()) {
+        const n = matching(k).length;
+        if (n) { const li = el('li'); li.append(el('span', `Без умови щодо ${words[k]} підходить моделей: ${n}`)); list.append(li); }
+      }
+    }
+    const ask = new URLSearchParams([...query].filter(([k]) => k !== 'place'));
+    const send = el('p');
+    send.append(el('a', 'Надіслати ці умови в заявці', { href: `/?${ask}#request` }));
+    result.replaceChildren(
+      el('h2', found.length ? `Підходить моделей: ${found.length}` : 'Під усі ці умови моделі в каталозі немає'),
+      el('p', found.length ? 'Відкрийте вид техніки, щоб побачити моделі. Точні параметри залежать від щогли й комплектації.' : 'Поверніться й послабте одну з умов або надішліть їх у заявці: каталог охоплює не всі моделі.'),
+      list, send,
+    );
+  };
+
+  const draw = (move = true) => {
+    const steps = path();
+    const done = at >= steps.length;
+    for (const s of sets) s.hidden = s !== steps[at];
+    result.hidden = !done;
+    back.hidden = at === 0;
+    next.hidden = done;
+    next.textContent = at === steps.length - 1 ? 'Показати результат' : 'Далі';
+    next.disabled = !done && !form.querySelector(`[name=${steps[at].dataset.step}]:checked`);
+    counter.textContent = done ? 'Готово' : `Запитання ${at + 1} із ${steps.length}`;
+    if (done) showResult();
+    if (move) (done ? result : steps[at].querySelector<HTMLInputElement>('input:checked') ?? steps[at].querySelector('input'))?.focus({ preventScroll: true });
+  };
+  form.addEventListener('change', () => draw(false));
+  form.addEventListener('submit', (e) => { e.preventDefault(); if (!next.disabled) { at++; draw(); } });
+  back.addEventListener('click', () => { at--; draw(); });
+  draw(false);
+</script>

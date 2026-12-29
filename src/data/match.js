@@ -19,15 +19,28 @@ const tyreSigns = { solid: /суцільногум|супереластич/, ai
 /** Типи шин або коліс, які модель має чи може мати, за текстом у sizes.js. */
 export const tyresOf = (item) => Object.keys(tyreSigns).filter((kind) => tyreSigns[kind].test(item.tyres ?? ''));
 
+// Умова може бути одним значенням або списком: достатньо збігу з будь-яким.
+const allows = (wanted, value) => !wanted?.length || [wanted].flat().includes(value);
+const plain = (text) => text.toLowerCase().replace(/[^\p{L}\d]/gu, '');
+
+/** Пошук за назвою без пробілів і дефісів: «etv214», «RX 20», «linde h30». */
+export const named = (item, q) => !q || plain(`${item.brand} ${item.series} ${item.brand} ${item.model}`).includes(plain(q));
+
+/** Чи підходить конкретна машина з machines.js. Чого в ній не вказано, те умову не виконує. */
+export const machineFits = (machine, { year, hours, price }) =>
+  (year == null || (machine.year != null && machine.year >= year))
+  && [[hours, machine.hours], [price, machine.price]].every(([limit, value]) => limit == null || (value != null && value <= limit));
+
 /**
  * Чи підходить модель під вимоги. Порожня вимога не обмежує.
  * Повертає { fits, check }: check містить параметри, яких немає в даних моделі ('height', 'aisle', 'gate', 'tyres').
  */
-export function match(item, { group, type, brand, load, height, aisle, fuel, place, gate, volts, tyres }) {
+export function match(item, { group, type, brand, q, load, height, aisle, fuel, place, gate, volts, tyres, year, hours, price }, offers = []) {
   const no = { fits: false, check: [] };
   if (group && item.group !== group) return no;
-  if (type && item.category !== type) return no;
-  if (brand && item.brand !== brand) return no;
+  if (!allows(type, item.category) || !allows(brand, item.brand) || !named(item, q)) return no;
+  // Рік, мотогодини й ціна є лише в конкретних машин: потрібна хоча б одна, що підходить.
+  if ((year ?? hours ?? price) != null && !offers.some((m) => machineFits(m, { year, hours, price }))) return no;
   const fuels = fuel ? item.fuels.filter((f) => f === fuel) : item.fuels;
   const wanted = place === 'both' ? ['indoor', 'outdoor'] : place ? [place] : [];
   if (!fuels.some((f) => wanted.every((p) => placesOf(item, f).includes(p)))) return no;

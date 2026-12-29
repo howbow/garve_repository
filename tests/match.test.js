@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { classes, fuelNames } from '../src/data/classes.js';
 import { categories } from '../src/data/categories.js';
 import { models } from '../src/data/models.js';
+import { machines, offersOf, priceOf, statuses } from '../src/data/machines.js';
 import { tyresOf, match, readNumber } from '../src/data/match.js';
 
 const find = (need) => models.filter((m) => match(m, need).fits).map((m) => m.title);
@@ -96,4 +97,33 @@ test('напруга АКБ і тип шин', () => {
 
 test('у кожної моделі каталогу розпізнано тип шин', () => {
   for (const m of models.filter((x) => x.tyres)) assert.ok(tyresOf(m).length, m.title);
+});
+
+test('кілька марок і видів одночасно, пошук за назвою', () => {
+  assert.deepEqual([...new Set(models.filter((m) => match(m, { brand: ['Linde', 'STILL'] }).fits).map((m) => m.brand))].sort(), ['Linde', 'STILL']);
+  assert.ok(models.filter((m) => match(m, { type: ['stackers', 'reach-trucks'] }).fits).every((m) => ['stackers', 'reach-trucks'].includes(m.category)));
+  assert.deepEqual(find({ q: 'etv214' }), ['Jungheinrich ETV 214']);
+  assert.ok(find({ q: 'RX 20' }).includes('STILL RX 20-15'));
+  assert.deepEqual(find({ q: 'xyz' }), []);
+});
+
+test('рік, мотогодини й ціна шукають серед конкретних машин', () => {
+  const [m] = models;
+  const offers = [{ year: 2017, hours: 6000, price: 14000 }, { year: 2020, hours: 9000, price: null }];
+  assert.equal(match(m, { year: 2015 }).fits, false);
+  assert.equal(match(m, { year: 2018 }, offers).fits, true);
+  // Умови має виконати одна й та сама машина.
+  assert.equal(match(m, { year: 2018, hours: 7000 }, offers).fits, false);
+  assert.equal(match(m, { price: 15000 }, [{ price: null }]).fits, false);
+});
+
+test('записи машин правильні', () => {
+  assert.equal(new Set(machines.map((x) => x.id)).size, machines.length);
+  for (const x of machines) {
+    assert.ok(models.some((m) => m.slug === x.model) && statuses[x.status], x.id);
+    assert.ok(x.price === null || x.price > 0, x.id);
+  }
+  assert.equal(priceOf([]), 'Ціна за запитом');
+  assert.equal(priceOf([{ price: 900 }, { price: null }]), 'від 900\u00a0€');
+  assert.deepEqual(offersOf('a', [{ model: 'a', status: 'sold' }]), []);
 });

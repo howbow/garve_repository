@@ -1,0 +1,38 @@
+---
+// Окрема сторінка для кожного виду техніки: /richtraky/, /shtabelery/ тощо.
+import Base from '../layouts/Base.astro';
+import Catalog from '../components/Catalog.astro';
+import { categories, groups } from '../data/categories.js';
+import { classes } from '../data/classes.js';
+import { articles } from '../data/articles.js';
+import { site } from '../data/site.js';
+export const getStaticPaths = () => categories.map((c) => ({ params: { kind: c.path.replaceAll('/', '') }, props: { c } }));
+const { c } = Astro.props;
+const group = groups.find((g) => g.slug === c.group);
+const own = Object.values(classes).filter((k) => k.category === c.slug);
+const check = [...new Set(own.flatMap((k) => k.check))];
+const useful = articles.filter((a) => a.kinds.includes(c.slug));
+---
+<Base title={`${c.title}: моделі та характеристики | ${site.name}`} description={`${c.title}. ${c.text} Підбір за вагою, висотою підйому та шириною проходу.`}>
+  <section class="band page-head">
+    <nav class="crumbs" aria-label="Шлях"><a href="/catalog/">Каталог</a> <span aria-hidden="true">/</span> <a href={`/catalog/?group=${group.slug}`}>{group.name}</a></nav>
+    <h1>{c.title}</h1>
+    <p>{c.text}</p>
+  </section>
+  <Catalog category={c} />
+  <section class="band panel advice">
+    <div><h2>Для чого підходить</h2><p>{c.fits[0].toUpperCase() + c.fits.slice(1)}.</p>{c.note && <p>{c.note}</p>}</div>
+    <div><h2>Що перевірити у вживаної</h2><ul>{check.map((t) => <li>{t}</li>)}</ul></div>
+    <div><h2>Обмеження</h2><p>{c.limits[0].toUpperCase() + c.limits.slice(1)}.</p></div>
+  </section>
+  <section class="band">
+    <h2>Інші види техніки</h2>
+    <nav class="kinds-nav" aria-label="Інші види техніки">{categories.filter((k) => k !== c).map((k) => <a href={k.path}>{k.name}</a>)}</nav>
+  </section>
+  {useful.length > 0 && (
+    <section class="band panel">
+      <h2>Корисні статті</h2>
+      <ul class="others">{useful.map((a) => <li><a href={a.url}>{a.title}</a><span>{a.description}</span></li>)}</ul>
+    </section>
+  )}
+</Base>

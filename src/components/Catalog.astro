@@ -1,0 +1,312 @@
+---
+// Фільтри й список моделей. category: сторінка одного виду техніки, без неї: увесь каталог із двома вкладками.
+import Field from './Field.astro';
+import ModelCard from './ModelCard.astro';
+import { categories, groups } from '../data/categories.js';
+import { fuelNames } from '../data/classes.js';
+import { machines } from '../data/machines.js';
+import { brands, models } from '../data/models.js';
+import { tyreNames } from '../data/match.js';
+import { photoRank } from '../data/pictures.js';
+const { category } = Astro.props;
+const scope = category ? models.filter((m) => m.category === category.slug) : models;
+const kinds = category ? [category] : categories;
+const own = (list) => list.filter((b) => scope.some((m) => m.brand === b));
+const volts = [...new Set(scope.flatMap((m) => m.battery?.volts ?? []))].sort((a, b) => a - b);
+// Без скрипта видно перші моделі списку, тож порядок той самий, що й у сортуванні «з фото».
+const listed = [...scope].sort((a, b) => photoRank(a) - photoRank(b));
+const first = category ? scope.length : scope.filter((m) => m.group === groups[0].slug).length;
+---
+<form class="band panel filter" id="filter" aria-label="Підбір за характеристиками" data-category={category?.slug} data-group={category?.group}>
+  {!category && (
+    <fieldset class="tabs">
+      <legend class="sr">Розділ каталогу</legend>
+      {groups.map((g, i) => (
+        <label><input type="radio" name="group" value={g.slug} checked={i === 0} /><b>{g.name} <span>{models.filter((m) => m.group === g.slug).length}</span></b><small>{categories.filter((c) => c.group === g.slug).map((c) => c.short).join(', ')}</small></label>
+      ))}
+    </fieldset>
+  )}
+  <div class="fields" id="fields">
+    <Field name="q" label="Назва моделі" class="always"><input id="f-q" name="q" type="search" maxlength="40" placeholder="напр. ETV 214" autocomplete="off" /></Field>
+    <Field name="load" label="Вага вантажу, кг" icon="weight" hint="Вага найважчої палети разом із тарою. Що вищий підйом і довший вантаж, то менше машина може підняти, тому беріть запас."><input id="f-load" name="load" inputmode="decimal" maxlength="8" placeholder="напр. 1500" autocomplete="off" /></Field>
+    <Field name="height" label="Висота підйому, м" icon="height" hint="Рівень верхньої балки стелажа плюс запас, щоб завести палету над нею. Показуємо моделі, у яких найвища щогла серії дістає до цієї висоти."><input id="f-height" name="height" inputmode="decimal" maxlength="8" placeholder="напр. 4,5" autocomplete="off" /></Field>
+    <Field name="aisle" label="Ширина проходу, м" icon="aisle" hint="Найменша відстань між палетами по обидва боки проходу, а не між стійками стелажа."><input id="f-aisle" name="aisle" inputmode="decimal" maxlength="8" placeholder="напр. 2,8" autocomplete="off" /></Field>
+    {!category && <Field name="type" label="Вид техніки" options={kinds.map((c) => [c.slug, c.name])} any="Усі види" />}
+    <Field name="brand" label="Марка" options={own(brands).map((b) => [b, b])} any="Усі марки" class={category ? undefined : 'extra'} />
+    <Field name="gate" label="Висота воріт, м" class="extra" icon="gate" hint="Найнижчі ворота або двері на шляху машини. Порівнюємо з висотою машини, коли вила опущено."><input id="f-gate" name="gate" inputmode="decimal" maxlength="8" placeholder="напр. 2,2" autocomplete="off" /></Field>
+    <Field name="place" label="Де працює" class="extra"><select id="f-place" name="place"><option value="">Не важливо</option><option value="indoor">У приміщенні</option><option value="outdoor">Надворі</option><option value="both">І там, і там</option></select></Field>
+    <Field name="fuel" label="Живлення" class="extra"><select id="f-fuel" name="fuel"><option value="">Будь-яке</option>{Object.entries(fuelNames).map(([v, n]) => <option value={v}>{n}</option>)}</select></Field>
+    {volts.length > 0 && <Field name="volts" label="Напруга АКБ" class="extra" icon="battery" hint="Напруга тягової батареї. З нею має збігатися напруга зарядної станції, тому фільтр корисний, якщо станція у вас уже є."><select id="f-volts" name="volts"><option value="">Будь-яка</option>{volts.map((v) => <option value={v}>{v} В</option>)}</select></Field>}
+    <Field name="tyres" label="Шини або колеса" class="extra" icon="tyre" hint="Поліуретанові для рівної підлоги складу, суцільногумові для твердого покриття без ризику проколу, пневматичні для нерівного майданчика."><select id="f-tyres" name="tyres"><option value="">Будь-які</option>{Object.entries(tyreNames).map(([v, n]) => <option value={v}>{n}</option>)}</select></Field>
+    {machines.length > 0 && (
+      <Field name="year" label="Рік випуску, від" class="extra"><input id="f-year" name="year" inputmode="numeric" maxlength="4" placeholder="напр. 2016" autocomplete="off" /></Field>
+      <Field name="hours" label="Мотогодини, до" class="extra"><input id="f-hours" name="hours" inputmode="numeric" maxlength="7" placeholder="напр. 8000" autocomplete="off" /></Field>
+      <Field name="price" label="Ціна, до €" class="extra"><input id="f-price" name="price" inputmode="numeric" maxlength="8" placeholder="напр. 15000" autocomplete="off" /></Field>
+    )}
+    <button id="apply" class="btn" type="submit">Показати моделі</button>
+  </div>
+  <p class="filter-foot"><button id="extra" class="plain" type="button" aria-expanded="false" aria-controls="fields">Ще фільтри</button><a href="/pidbir/">Не знаєте параметрів? Підбір за кількома запитаннями</a></p>
+</form>
+
+<section class="band results">
+  <h2 class="sr">Моделі</h2>
+  <div class="found">
+    <button id="toggle" class="btn line" type="button" aria-expanded="false" aria-controls="fields">Фільтри</button>
+    <p id="count" role="status">Моделей: {first}</p>
+    <label class="sort"><span>Спершу</span><select id="f-sort" autocomplete="off">
+      <option value="">з фото</option>
+      <option value="load-up">легші за вантажністю</option>
+      <option value="load-down">важчі за вантажністю</option>
+      <option value="height">з вищим підйомом</option>
+      <option value="aisle">для вужчих проходів</option>
+      <option value="title">за назвою</option>
+    </select></label>
+  </div>
+  <div class="chips" id="chips" role="group" aria-label="Вибрані умови" hidden></div>
+  <ul class="grid" id="list">{listed.map((m, i) => <ModelCard item={m} later={i >= 24} />)}</ul>
+  <button id="more" class="btn line more" type="button" hidden>Показати ще</button>
+  <div id="empty" hidden>
+    <h3>Під ці умови моделі в каталозі немає</h3>
+    <p><span id="other" hidden></span>Спробуйте змінити один із параметрів або <a id="ask" href="/#request">надішліть умови у заявці</a>: каталог охоплює не всі моделі.</p>
+  </div>
+  <p class="foot-note">{!machines.length && 'Це довідник моделей, а не перелік машин у наявності. '}Висоту вказано для найвищої щогли серії. Що вищий підйом, то менша допустима вага. Прохід наведено для європалети 800 × 1200 мм. Габарити вказано для стандартного виконання: довжина з вилами, висота за захисним дахом або складеною щоглою. АКБ і зарядну станцію звіряйте з табличкою на встановленій батареї. Точні значення залежать від комплектації машини. На частині карток показано фото іншої моделі тієї ж серії, це підписано. Де фото немає, малюнок схематичний. Авторів і ліцензії фото вказано на сторінках моделей. Назви марок належать їхнім власникам.</p>
+</section>
+
+<script>
+  import { machines, offersOf } from '../data/machines.js';
+  import { models as all } from '../data/models.js';
+  import { match, readNumber } from '../data/match.js';
+
+  type Need = Record<string, any>;
+  type Model = (typeof all)[number];
+  type Option = { value: string; label: string; count: (n: number) => void; show: (on: boolean) => void };
+  type Control = { name: string; box: HTMLElement; input: HTMLElement; get: () => string[]; set: (v: string[]) => void; options: Option[] };
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const form = $<HTMLFormElement>('filter');
+  const list = $('list');
+  const sort = $<HTMLSelectElement>('f-sort');
+  const toggle = $<HTMLButtonElement>('toggle');
+  const extra = $<HTMLButtonElement>('extra');
+  const chipsBox = $('chips');
+  const PAGE = 24;
+  let limit = PAGE;
+
+  // На сторінці виду техніки каталог обмежено цим видом.
+  const { category, group: fixedGroup } = form.dataset;
+  const models = category ? all.filter((m) => m.category === category) : all;
+  const offers = new Map(models.map((m) => [m.slug, offersOf(m.slug, machines)]));
+  const cards = new Map([...list.querySelectorAll<HTMLElement>(':scope > li')].map((li) => [li.dataset.slug!, li]));
+  const notes: Record<string, string> = { height: 'висоту підйому', aisle: 'ширину проходу', gate: 'висоту машини', tyres: 'тип коліс' };
+  const numeric: Record<string, [string, string]> = {
+    load: ['Вантаж', 'кг'], height: ['Підйом', 'м'], aisle: ['Прохід', 'м'], gate: ['Ворота', 'м'],
+    year: ['Рік від', ''], hours: ['До', 'мотогодин'], price: ['До', '€'],
+  };
+  const names: Record<string, string> = { forklifts: 'Навантажувачі', warehouse: 'Складська техніка' };
+  const tabs = [...form.querySelectorAll<HTMLInputElement>('[name=group]')];
+  const group = () => fixedGroup ?? tabs.find((t) => t.checked)!.value;
+  const test = (item: Model, need: Need) => match(item, need as any, offers.get(item.slug) as any);
+  const fits = (item: Model, need: Need) => test(item, need).fits;
+
+  // Кожне поле зводимо до одного вигляду: список вибраних значень.
+  const controls: Control[] = [...form.querySelectorAll<HTMLElement>('.field')].map((box) => {
+    const name = box.dataset.name!;
+    const multi = box.querySelector<HTMLDetailsElement>('details');
+    if (multi) {
+      const summary = multi.querySelector('summary')!;
+      const checks = [...multi.querySelectorAll('input')];
+      const title = (c: HTMLInputElement) => c.nextElementSibling as HTMLElement;
+      const labels = checks.map((c) => title(c).textContent!);
+      const sync = () => {
+        const on = labels.filter((_, i) => checks[i].checked);
+        summary.querySelector('span')!.textContent = on.length > 2 ? `Вибрано: ${on.length}` : on.join(', ') || summary.dataset.any!;
+      };
+      return {
+        name, box, input: summary,
+        get: () => { sync(); return checks.filter((c) => c.checked).map((c) => c.value); },
+        set: (v) => { for (const c of checks) c.checked = v.includes(c.value); sync(); },
+        options: checks.map((c, i) => ({
+          value: c.value, label: labels[i],
+          count: (n) => { title(c).textContent = `${labels[i]} (${n})`; c.disabled = !n && !c.checked; },
+          show: (on) => { c.closest('label')!.hidden = !on; if (!on) c.checked = false; },
+        })),
+      };
+    }
+    const input = box.querySelector<HTMLInputElement | HTMLSelectElement>('input, select')!;
+    const options = input instanceof HTMLSelectElement ? [...input.options].filter((o) => o.value) : [];
+    const shown = new Set(options);
+    return {
+      name, box, input,
+      get: () => (input.value.trim() ? [input.value.trim()] : []),
+      set: ([v = '']) => { input.value = v; if (input instanceof HTMLSelectElement && input.selectedIndex < 0) input.value = ''; },
+      options: options.map((o) => {
+        const label = o.text;
+        return {
+          value: o.value, label,
+          count: (n) => { o.text = `${label} (${n})`; o.disabled = !n && o.value !== input.value; },
+          // Safari не ховає пункти списку, тому зайві прибираємо зовсім.
+          show: (on) => {
+            if (on) shown.add(o); else shown.delete(o);
+            const { value } = input;
+            (input as HTMLSelectElement).replaceChildren((input as HTMLSelectElement).options[0], ...options.filter((x) => shown.has(x)));
+            input.value = value;
+            if ((input as HTMLSelectElement).selectedIndex < 0) input.value = '';
+          },
+        };
+      }),
+    };
+  });
+
+  // Сортування. Моделі, де значення невідоме, йдуть у кінець.
+  const up = (get: (m: Model) => number | null) => (a: Model, b: Model) => (get(a) ?? Infinity) - (get(b) ?? Infinity) || 0;
+  const orders: Record<string, (a: Model, b: Model) => number> = {
+    '': up((m) => Number(cards.get(m.slug)!.dataset.photo) - (offers.get(m.slug)!.length ? 10 : 0)),
+    'load-up': up((m) => m.load),
+    'load-down': up((m) => -m.load),
+    height: up((m) => (m.height == null ? null : -m.height)),
+    aisle: up((m) => m.aisle),
+    title: (a, b) => a.title.localeCompare(b.title, 'uk', { numeric: true }),
+  };
+  let ordered = [...models];
+  const reorder = () => {
+    ordered = [...models].sort(orders[sort.value]);
+    list.append(...ordered.map((m) => cards.get(m.slug)!));
+  };
+
+  // У списках лишаємо тільки те, що є в розділі.
+  const openGroup = (slug: string) => {
+    for (const t of tabs) t.checked = t.value === slug;
+    for (const c of controls) {
+      for (const o of c.options) o.show(models.some((m) => { const r = test(m, { group: slug, [c.name]: o.value }); return r.fits && !r.check.length; }));
+    }
+  };
+
+  const showChips = () => {
+    const chip = (text: string, label: string, onClick: () => void, cls = 'chip') => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = cls;
+      b.textContent = text;
+      b.setAttribute('aria-label', label);
+      b.addEventListener('click', onClick);
+      return b;
+    };
+    const chips = controls.flatMap((c) => c.get().map((v) => {
+      const text = c.options.find((o) => o.value === v)?.label ?? (numeric[c.name] ? `${numeric[c.name][0]} ${v} ${numeric[c.name][1]}`.trim() : `«${v}»`);
+      return chip(text, `Прибрати умову: ${text}`, () => { c.set(c.get().filter((x) => x !== v)); changed(); (chipsBox.querySelector('button') ?? sort).focus(); });
+    }));
+    const active = chips.length;
+    if (active) chips.push(chip('Скинути все', 'Скинути всі умови', () => { for (const c of controls) c.set([]); changed(); sort.focus(); }, 'plain'));
+    chipsBox.replaceChildren(...chips);
+    chipsBox.hidden = !active;
+    toggle.textContent = active ? `Фільтри: ${active}` : 'Фільтри';
+  };
+
+  const update = () => {
+    const slug = group();
+    const need: Need = { group: slug };
+    const query = new URLSearchParams();
+    let wrong = false;
+    for (const { name, input, get } of controls) {
+      const value = get();
+      const parsed = name in numeric ? readNumber(value[0]) : name === 'q' ? value[0] : value.length > 1 ? value : value[0] ?? null;
+      const bad = Number.isNaN(parsed);
+      if (bad) { input.setAttribute('aria-invalid', 'true'); wrong = true; } else input.removeAttribute('aria-invalid');
+      need[name] = bad ? null : parsed;
+      if (value.length && !bad) query.set(name, value.join(','));
+    }
+
+    const total = models.filter((m) => m.group === slug).length;
+    let shown = 0;
+    for (const item of ordered) {
+      const card = cards.get(item.slug)!;
+      const { fits: ok, check } = test(item, need);
+      if (ok) shown++;
+      card.hidden = !ok || shown > limit;
+      card.classList.remove('later');
+      const note = card.querySelector<HTMLElement>('.check-note')!;
+      note.hidden = !check.length;
+      note.textContent = check.length ? `Уточніть ${check.map((k: string) => notes[k]).join(' і ')}` : '';
+    }
+    // Поруч із кожним варіантом: скільки моделей він дасть за решти умов.
+    for (const c of controls) for (const o of c.options) o.count(models.filter((m) => fits(m, { ...need, [c.name]: o.value })).length);
+    showChips();
+    $('more').hidden = shown <= limit;
+    $('count').textContent = (query.size ? `Підходить: ${shown} із ${total}` : `Моделей: ${total}`)
+      + (wrong ? '. Виділене поле не враховано: введіть число.' : '');
+    $('apply').textContent = `Показати моделі: ${shown}`;
+    $('empty').hidden = shown > 0;
+    const rest = tabs.find((t) => t.value !== slug)?.value;
+    const elsewhere = rest ? models.filter((m) => fits(m, { ...need, group: rest, type: null })).length : 0;
+    $('other').hidden = !elsewhere;
+    if (rest) $('other').textContent = `У розділі «${names[rest]}» підходить моделей: ${elsewhere}. `;
+
+    // У заявку передаємо лише те, для чого в ній є поля.
+    const ask = new URLSearchParams();
+    for (const key of ['load', 'height', 'aisle', 'fuel']) if (query.has(key)) ask.set(key, query.get(key)!);
+    const type = category ?? (Array.isArray(need.type) ? null : need.type);
+    if (type) ask.set('category', type);
+    $<HTMLAnchorElement>('ask').href = `/${ask.size ? `?${ask}` : ''}#request`;
+
+    if (!category && (query.size || sort.value || slug !== tabs[0].value)) query.set('group', slug);
+    if (sort.value) query.set('sort', sort.value);
+    history.replaceState(null, '', query.size ? `?${query}` : location.pathname);
+  };
+  const changed = () => { limit = PAGE; update(); };
+
+  const openExtra = (open: boolean) => {
+    form.classList.toggle('all', open);
+    extra.setAttribute('aria-expanded', String(open));
+    extra.textContent = open ? 'Менше фільтрів' : 'Ще фільтри';
+  };
+
+  const start = new URLSearchParams(location.search);
+  const wantedTypes = start.get('type')?.split(',') ?? [];
+  const byType = all.find((m) => wantedTypes.includes(m.category))?.group;
+  const asked = byType ?? start.get('group') ?? '';
+  openGroup(fixedGroup ?? (asked in names ? asked : tabs[0].value));
+  for (const c of controls) {
+    const value = start.get(c.name);
+    c.set(value ? (c.options.length ? value.split(',') : [value]) : []);
+  }
+  openExtra(controls.some((c) => c.box.classList.contains('extra') && c.get().length));
+  const wantedSort = start.get('sort') ?? '';
+  sort.value = wantedSort in orders ? wantedSort : '';
+
+  // На телефоні поля сховано за кнопкою, на широкому екрані головні видно завжди.
+  const openFields = (open: boolean) => {
+    form.classList.toggle('open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+  };
+  toggle.addEventListener('click', () => {
+    const open = !form.classList.contains('open');
+    openFields(open);
+    if (open) form.scrollIntoView();
+  });
+  extra.addEventListener('click', () => openExtra(!form.classList.contains('all')));
+  form.addEventListener('input', (e) => {
+    if (tabs.includes(e.target as HTMLInputElement)) openGroup(group());
+    changed();
+  });
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    update();
+    openFields(false);
+    document.querySelector('.results')!.scrollIntoView();
+  });
+  // Список із прапорцями закривається кліком поза ним або клавішею Escape.
+  const lists = [...form.querySelectorAll<HTMLDetailsElement>('.multi')];
+  document.addEventListener('click', (e) => { for (const d of lists) if (!d.contains(e.target as Node)) d.open = false; });
+  form.addEventListener('keydown', (e) => {
+    const open = lists.find((d) => d.open);
+    if (e.key === 'Escape' && open) { open.open = false; open.querySelector('summary')!.focus(); }
+  });
+  sort.addEventListener('change', () => { reorder(); changed(); });
+  $('more').addEventListener('click', () => {
+    const next = [...list.querySelectorAll<HTMLElement>(':scope > li:not([hidden])')].length;
+    limit += PAGE;
+    update();
+    [...list.querySelectorAll<HTMLElement>(':scope > li:not([hidden])')][next]?.querySelector('a')?.focus();
+  });
+  reorder();
+  update();
+</script>

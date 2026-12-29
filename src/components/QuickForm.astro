@@ -1,0 +1,28 @@
+---
+// Коротка заявка на сторінці моделі: ім'я, телефон і згода. Назва моделі йде в коментар.
+import { site } from '../data/site.js';
+const { item } = Astro.props;
+const comment = `Цікавить модель: ${item.title}`;
+---
+<form class="quick" id="ask" data-lead method="post" action="/api/lead" aria-label={`Запит про ${item.title}`}>
+  <input type="hidden" name="category" value={item.category} />
+  <input type="hidden" name="comment" value={comment} data-base={comment} />
+  <div class="pair">
+    <label>Ім'я<input name="name" autocomplete="name" required maxlength="100" /></label>
+    <label>Телефон<input name="phone" type="tel" autocomplete="tel" inputmode="tel" required maxlength="30" placeholder="+380" /></label>
+  </div>
+  <div class="trap" aria-hidden="true"><label>Не заповнюйте це поле<input name="website" tabindex="-1" autocomplete="off" /></label></div>
+  <label class="check"><input name="consent" type="checkbox" value="yes" required /><span>Погоджуюся на обробку моїх даних, щоб зі мною зв'язалися щодо заявки</span></label>
+  <p class="act"><button class="btn" type="submit">Запитати ціну</button><button class="btn line" type="button" data-compare={item.slug} aria-pressed="false">Порівняти</button></p>
+  {site.preview && <p class="foot-note">Сайт у розробці: заявки з цієї форми ще не приймаються.</p>}
+  <p class="status" role="status" tabindex="-1"></p>
+</form>
+<script>
+  import '../scripts/lead-form.js';
+  // Кнопка біля конкретної машини додає її номер до запиту.
+  const comment = document.querySelector<HTMLInputElement>('.quick [name=comment]');
+  document.addEventListener('click', (e) => {
+    const link = (e.target as Element).closest<HTMLElement>('[data-machine]');
+    if (link && comment) comment.value = `${comment.dataset.base}, машина № ${link.dataset.machine}`;
+  });
+</script>

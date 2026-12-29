@@ -18,6 +18,9 @@
 - `src/data/site.js`: назва, контакти, режим `preview`
 - `src/data/categories.js`: дві групи (навантажувачі, складська техніка) та види техніки в них
 - `src/data/models.js`: моделі каталогу з посиланнями на джерела; `src/data/classes.js`: класи та поради; `src/data/match.js`: правила підбору
+- `src/data/machines.js`: конкретні машини з ціною, роком і мотогодинами; поки список порожній, сайт показує «Ціна за запитом»
+- `src/components/Catalog.astro`: фільтри й список, спільні для каталогу та сторінок видів техніки (`src/pages/[kind].astro`)
+- `src/pages/articles/*.md`: статті
 - `src/data/sizes.js`: габарити, шини й АКБ кожної моделі; `src/data/specs.js`: які характеристики показує сайт
 - `src/images/hero.jpg`: фото першого екрана, [Unsplash](https://unsplash.com/photos/OnbSOhz0oig), підпис автора не потрібен
 - `src/photos/`: фото моделей, назва файлу як в адресі моделі; автори й ліцензії фото з Wikimedia Commons у `src/data/photos.js`

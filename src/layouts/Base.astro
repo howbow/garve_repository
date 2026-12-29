@@ -10,8 +10,9 @@ const tel = dial(site.phone);
 const footerPhone = site.phoneFooter || site.phone;
 const links = [
   ['/#equipment', 'Техніка'],
-  ['/#tasks', 'Задачі'],
-  ['/#process', 'Як працюємо'],
+  ['/#tasks', 'Рішення'],
+  ['/#selection', 'Підбір'],
+  ['/#process', 'Порядок роботи'],
   ['/#faq', 'Запитання'],
   ['/#request', 'Залишити заявку'],
 ];
@@ -26,7 +27,7 @@ const links = [
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
-    <meta name="theme-color" content="#4b5862" />
+    <meta name="theme-color" content="#0e4152" />
     {site.preview && <meta name="robots" content="noindex" />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   </head>
@@ -35,9 +36,9 @@ const links = [
     <header class="band top">
       <button class="burger" type="button" popovertarget="menu" aria-label="Відкрити меню"><i></i><i></i><i></i></button>
       <Logo />
-      <nav class="links" aria-label="Розділи сторінки">{links.slice(0, 4).map(([href, text]) => <a href={href}>{text}</a>)}</nav>
+      <nav class="links" aria-label="Розділи сторінки">{links.slice(0, 5).map(([href, text]) => <a href={href}>{text}</a>)}</nav>
       {tel && <a class="tel" href={tel}>{site.phone}</a>}
-      <a class="btn soft" href="/#request">Залишити заявку</a>
+      <a class="btn" href="/#request">Залишити заявку</a>
     </header>
     <nav id="menu" popover aria-label="Головне меню">
       <button class="close" type="button" popovertarget="menu" popovertargetaction="hide" aria-label="Закрити меню">×</button>

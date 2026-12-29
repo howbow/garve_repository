@@ -29,12 +29,6 @@ import { site } from '../data/site.js';
   const status = form.querySelector<HTMLElement>('.status')!;
   const button = form.querySelector('button')!;
 
-  document.querySelectorAll<HTMLElement>('[data-pick]').forEach((link) =>
-    link.addEventListener('click', () => {
-      form.querySelector<HTMLSelectElement>('[name=category]')!.value = link.dataset.pick!;
-    }),
-  );
-
   const show = (kind: string, text: string) => {
     status.dataset.kind = kind;
     status.textContent = text;

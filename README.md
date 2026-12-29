@@ -17,4 +17,6 @@
 
 - `src/data/site.js`: назва, контакти, режим `preview`
 - `src/data/categories.js`: види техніки
+- `src/data/models.js`: моделі каталогу з посиланнями на джерела; `src/data/classes.js`: класи та поради; `src/data/match.js`: правила підбору
+- `src/photos/`: фото моделей, назва файлу як в адресі моделі; автори й ліцензії фото з Wikimedia Commons у `src/data/photos.js`
 - `server/crm.js`: передавання заявок до CRM. Поки CRM не підключено, форма чесно відповідає, що заявку не надіслано

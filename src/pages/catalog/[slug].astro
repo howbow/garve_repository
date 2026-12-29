@@ -1,0 +1,40 @@
+---
+import Base from '../../layouts/Base.astro';
+import Truck from '../../components/Truck.astro';
+import { categories } from '../../data/categories.js';
+import { classes, specsOf } from '../../data/classes.js';
+import { site } from '../../data/site.js';
+
+export const getStaticPaths = () => classes.map((item) => ({ params: { slug: item.slug }, props: { item } }));
+const { item } = Astro.props;
+const category = categories.find((c) => c.slug === item.category);
+const others = classes.filter((c) => c.category === item.category && c.slug !== item.slug);
+// У формі є лише пальне й батарея, тому ручний привід не передаємо.
+const fuel = item.fuels.length === 1 && item.fuels[0] !== 'manual' ? `&fuel=${item.fuels[0]}` : '';
+---
+<Base title={`${item.name}: характеристики та вибір | ${site.name}`} description={item.text}>
+  <section class="band product">
+    <nav class="crumbs" aria-label="Шлях">
+      <a href="/catalog/">Каталог</a> <span aria-hidden="true">/</span> <a href={`/catalog/?type=${category.slug}`}>{category.name}</a>
+    </nav>
+    <div class="pics"><Truck type={item.category} style="visibility:visible" /></div>
+    <div>
+      <h1>{item.name}</h1>
+      <p>{item.text}</p>
+      <dl>{specsOf(item).map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+      <a class="btn" href={`/?category=${item.category}${fuel}#request`}>Запитати про цю техніку</a>
+    </div>
+  </section>
+  <section class="band panel advice">
+    <div><h2>Коли обирати</h2><ul>{item.choose.map((t) => <li>{t}</li>)}</ul></div>
+    <div><h2>Що перевірити</h2><ul>{item.check.map((t) => <li>{t}</li>)}</ul></div>
+    <div><h2>Коли не підходить</h2><p>{item.avoid}</p></div>
+  </section>
+  <section class="band">
+    <h2>Порівняйте з іншими</h2>
+    <ul class="others">
+      {others.map((c) => <li><a href={`/catalog/${c.slug}/`}>{c.name}</a><span>{c.load}; {c.height}</span></li>)}
+    </ul>
+    <p class="foot-note">Наведено типові межі класу, а не дані конкретної моделі. Зображення схематичне.</p>
+  </section>
+</Base>

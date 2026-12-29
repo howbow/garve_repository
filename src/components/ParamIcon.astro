@@ -1,0 +1,17 @@
+---
+// Іконки до розділу «Параметри для підбору». Тонкі лінії; .hot виділяє саму величину.
+const { name } = Astro.props;
+---
+<svg class="param-icon" viewBox="0 0 48 48" aria-hidden="true">
+  {name === 'weight' && <g><path d="M12 18h24l5 24H7z" /><circle cx="24" cy="11" r="5" /><text class="kg" x="24" y="35" text-anchor="middle">кг</text></g>}
+  {name === 'size' && <g><path d="M12 8h24v22H12zM8 36h32M12 36v5M24 36v5M36 36v5" /><path class="hot" d="M24 13v12M18 19h12" /><circle class="hot" cx="24" cy="19" r="4" /></g>}
+  {name === 'height' && <g><path d="M8 5v38M28 5v38M8 12h20M8 27h20M8 42h20M13 18h10v9H13z" /><path class="hot" d="M39 12v30M34 17l5-5 5 5M34 37l5 5 5-5" /></g>}
+  {name === 'aisle' && <g><path d="M4 6v36M13 6v36M4 14h9M4 27h9M4 40h9M35 6v36M44 6v36M35 14h9M35 27h9M35 40h9" /><path class="hot" d="M17 24h14M21 20l-4 4 4 4M27 20l4 4-4 4" /></g>}
+  {name === 'floor' && <g><path d="M4 34h13l12-8h15M4 42h40" /><path class="hot" d="M24 5v12M24 5a3 3 0 0 0-3 3v7a5 5 0 1 0 6 0V8a3 3 0 0 0-3-3z" /></g>}
+  {name === 'shifts' && <g><circle cx="24" cy="24" r="15" /><path d="M24 15v9l6 4" /><path class="hot" d="M42 17A19 19 0 0 0 9 12M9 5v7h7M6 31a19 19 0 0 0 33 5M39 43v-7h-7" /></g>}
+</svg>
+<style>
+  .param-icon { flex: none; width: 48px; height: 48px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .kg { fill: #ff9a66; stroke: none; font: 700 13px var(--font); }
+  .hot { stroke: #ff9a66; stroke-width: 2.5; }
+</style>

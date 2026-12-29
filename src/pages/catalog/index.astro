@@ -1,6 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
-import Truck from '../../components/Truck.astro';
+import ModelPicture from '../../components/ModelPicture.astro';
 import { categories } from '../../data/categories.js';
 import { classes, fuelNames } from '../../data/classes.js';
 import { brands, models } from '../../data/models.js';
@@ -35,7 +35,7 @@ import { site } from '../../data/site.js';
     <ul class="grid" id="list">
       {models.map((m, i) => (
         <li data-slug={m.slug} class:list={{ later: i >= 24 }}>
-          <div class="pic"><Truck type={m.category} /></div>
+          <div class="pic"><ModelPicture item={m} /></div>
           <h3><a href={`/catalog/${m.slug}/`}>{m.title}</a></h3>
           <p class="kind">{classes[m.cls].name}</p>
           <p class="check-note" hidden></p>
@@ -48,7 +48,7 @@ import { site } from '../../data/site.js';
       <h3>Під ці умови моделі в каталозі немає</h3>
       <p>Спробуйте змінити один із параметрів або <a id="ask" href="/#request">надішліть умови у заявці</a>: каталог охоплює не всі моделі.</p>
     </div>
-    <p class="foot-note">Це довідник моделей, а не перелік машин у наявності. Висоту вказано для найвищої щогли серії. Що вищий підйом, то менша допустима вага. Прохід наведено для європалети 800 × 1200 мм. Точні значення залежать від комплектації машини. Зображення схематичні. Назви марок належать їхнім власникам.</p>
+    <p class="foot-note">Це довідник моделей, а не перелік машин у наявності. Висоту вказано для найвищої щогли серії. Що вищий підйом, то менша допустима вага. Прохід наведено для європалети 800 × 1200 мм. Точні значення залежать від комплектації машини. Малюнки схематичні. Назви марок належать їхнім власникам.</p>
   </section>
 </Base>
 

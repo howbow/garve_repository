@@ -1,0 +1,17 @@
+---
+// Фото моделі з src/photos/<slug>.*, а якщо його немає, схематичний малюнок.
+import { Image } from 'astro:assets';
+import Truck from './Truck.astro';
+import { models } from '../data/models.js';
+const { item, large = false } = Astro.props;
+const files = import.meta.glob('../photos/*.{jpg,jpeg,png,webp}', { eager: true, import: 'default' });
+const slugOf = (path) => path.split('/').pop().replace(/\.\w+$/, '');
+for (const path of Object.keys(files)) {
+  if (!models.some((m) => m.slug === slugOf(path))) throw new Error(`Фото ${path} не відповідає жодній моделі каталогу`);
+}
+const photo = Object.entries(files).find(([path]) => slugOf(path) === item.slug)?.[1];
+---
+{photo
+  ? <Image class="photo" src={photo} alt={item.title} widths={[420, 840, 1240]} sizes={large ? '(max-width: 860px) 92vw, 620px' : '(max-width: 620px) 92vw, 420px'} loading={large ? 'eager' : 'lazy'} />
+  : <Truck type={item.category} style="visibility:visible" />}
+{large && !photo && <small>Схематичне зображення</small>}

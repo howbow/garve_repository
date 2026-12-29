@@ -1,6 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
-import Truck from '../../components/Truck.astro';
+import ModelPicture from '../../components/ModelPicture.astro';
 import { categories } from '../../data/categories.js';
 import { classes } from '../../data/classes.js';
 import { models } from '../../data/models.js';
@@ -22,7 +22,7 @@ if (item.fuels.length === 1 && item.fuels[0] !== 'manual') ask.set('fuel', item.
     <nav class="crumbs" aria-label="Шлях">
       <a href="/catalog/">Каталог</a> <span aria-hidden="true">/</span> <a href={`/catalog/?type=${category.slug}`}>{category.name}</a> <span aria-hidden="true">/</span> <a href={`/catalog/?type=${category.slug}&brand=${encodeURIComponent(item.brand)}`}>{item.brand}</a>
     </nav>
-    <div class="pics"><Truck type={item.category} style="visibility:visible" /><small>Схематичне зображення</small></div>
+    <div class="pics"><ModelPicture item={item} large /></div>
     <div>
       <h1>{item.title}</h1>
       <p>{cls.text}</p>

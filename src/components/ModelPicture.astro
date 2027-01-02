@@ -5,7 +5,7 @@ import Truck from './Truck.astro';
 import { pictureOf } from '../data/pictures.js';
 const { item, large = false } = Astro.props;
 const { slug, photo, credit } = pictureOf(item);
-const other = slug !== item.slug && credit;
+const other = credit && (credit.note || slug !== item.slug);
 const alt = credit ? credit.shows : item.title;
 const style = credit?.position === 'contain' ? `object-fit:contain;background:#fff;${other && !large ? 'object-position:90% 50%' : ''}` : credit?.position && `object-position:${credit.position}`;
 ---
@@ -15,5 +15,5 @@ const style = credit?.position === 'contain' ? `object-fit:contain;background:#f
 {large && !photo && <small>Схематичне зображення</small>}
 {photo && !large && other && <small class="on-photo">На фото {credit.shows}</small>}
 {photo && large && credit && (
-  <small class="on-photo">{other ? `На фото ${credit.shows}, та сама серія. ` : ''}Фото: <a href={credit.page} rel="noopener nofollow" target="_blank">{credit.author}</a>, <a href={credit.licenseUrl} rel="noopener nofollow license" target="_blank">{credit.license}</a>, зменшено й кадровано</small>
+  <small class="on-photo">{other ? `На фото ${credit.shows}, ${credit.note ?? 'та сама серія'}. ` : ''}Фото: <a href={credit.page} rel="noopener nofollow" target="_blank">{credit.author}</a>, <a href={credit.licenseUrl} rel="noopener nofollow license" target="_blank">{credit.license}</a>, зменшено й кадровано</small>
 )}

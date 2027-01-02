@@ -16,6 +16,6 @@ export const pictureOf = (item) => {
 
 /** 0: власне фото, 1: фото серії, 2: малюнок. За цим числом каталог ставить моделі з фото вгору. */
 export const photoRank = (item) => {
-  const { slug } = pictureOf(item);
-  return slug === item.slug ? 0 : slug ? 1 : 2;
+  const { slug, credit } = pictureOf(item);
+  return slug === item.slug && !credit?.note ? 0 : slug ? 1 : 2;
 };

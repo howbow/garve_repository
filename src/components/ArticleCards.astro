@@ -1,0 +1,15 @@
+---
+// Картки статей для сторінки «Статті» та блоку «Інші статті».
+import ArticlePicture from './ArticlePicture.astro';
+const { items, heading: H = 'h2' } = Astro.props;
+---
+<div class="promo">
+  {items.map((a) => (
+    <article class="link">
+      <div class="pic"><ArticlePicture name={a.picture} /></div>
+      <H><a href={a.url}>{a.title}</a></H>
+      <p>{a.description}</p>
+      <span class="go-text" aria-hidden="true">Читати</span>
+    </article>
+  ))}
+</div>

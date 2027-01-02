@@ -6,8 +6,8 @@ import { site } from '../data/site.js';
 <form id="lead" data-lead method="post" action="/api/lead">
   {site.preview && <p class="note">Сайт у розробці: заявки з цієї форми ще не приймаються.</p>}
   <div class="trio who">
-    <label>Ім'я<input id="lead-name" name="name" autocomplete="name" required maxlength="100" placeholder="Введіть ваше ім'я" /></label>
-    <label>Телефон<input id="lead-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required maxlength="30" placeholder="+380" /></label>
+    <label><span>Ім'я <i class="req" aria-hidden="true">*</i></span><input id="lead-name" name="name" autocomplete="name" required maxlength="100" placeholder="Введіть ваше ім'я" /></label>
+    <label><span>Телефон <i class="req" aria-hidden="true">*</i></span><input id="lead-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required maxlength="30" placeholder="+380" /></label>
     <label>Пошта<input id="lead-email" name="email" type="email" autocomplete="email" maxlength="200" placeholder="Необов'язково" /></label>
   </div>
   <div class="needs">
@@ -26,9 +26,9 @@ import { site } from '../data/site.js';
     </label>
   </div>
   <div class="trio">
-    <label>Вага, кг<input id="lead-load" name="load" type="number" inputmode="numeric" min="1" max="100000" placeholder="напр. 1500" /></label>
-    <label>Висота, м<input id="lead-height" name="height" type="number" inputmode="decimal" min="0" max="50" step="any" placeholder="напр. 4,5" /></label>
-    <label>Прохід, м<input id="lead-aisle" name="aisle" type="number" inputmode="decimal" min="0" max="50" step="any" placeholder="напр. 2,8" /></label>
+    <label>Вага, кг<input id="lead-load" name="load" inputmode="decimal" maxlength="10" data-max="100000" placeholder="напр. 1500" /></label>
+    <label>Висота, м<input id="lead-height" name="height" inputmode="decimal" maxlength="10" data-max="50" placeholder="напр. 4,5" /></label>
+    <label>Прохід, м<input id="lead-aisle" name="aisle" inputmode="decimal" maxlength="10" data-max="50" placeholder="напр. 2,8" /></label>
   </div>
   </div>
   <label>Повідомлення<textarea id="lead-comment" name="comment" rows="2" maxlength="2000" placeholder="Вантаж, приміщення чи майданчик, кількість змін"></textarea></label>

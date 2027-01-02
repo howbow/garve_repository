@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import ArticleCards from '../../components/ArticleCards.astro';
 import { articles } from '../../data/articles.js';
 import { site } from '../../data/site.js';
 ---
@@ -9,6 +10,6 @@ import { site } from '../../data/site.js';
     <p>Практичні поради для вибору вживаних навантажувачів і складської техніки.</p>
   </section>
   <section class="band results">
-    <ul class="others">{articles.map((a) => <li><a href={a.url}>{a.title}</a><span>{a.description}</span></li>)}</ul>
+    <ArticleCards items={articles} />
   </section>
 </Base>

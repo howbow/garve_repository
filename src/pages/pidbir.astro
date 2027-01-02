@@ -16,8 +16,9 @@ const steps = [
     <p>Дайте відповідь на кілька запитань. Якщо чогось не знаєте, оберіть «Ще не знаю».</p>
   </section>
   <section class="band panel">
+    <div class="quiz-cols">
     <form id="quiz" class="quiz">
-      <p class="step" role="status"></p>
+      <div><p class="step" role="status"></p><div class="progress" aria-hidden="true"><i></i></div></div>
       {steps.map(([name, title, hint, options], i) => (
         <fieldset data-step={name} hidden={i > 0}>
           <legend>{title}</legend>
@@ -26,8 +27,14 @@ const steps = [
         </fieldset>
       ))}
       <div id="result" hidden tabindex="-1"></div>
+      <p id="need" class="field-error" role="alert" hidden>Оберіть відповідь. Якщо не впевнені, підійде «Ще не знаю».</p>
       <p class="act"><button id="back" class="btn line" type="button" hidden>Назад</button><button id="next" class="btn" type="submit">Далі</button></p>
     </form>
+    <aside class="sum" aria-label="Ваші відповіді">
+      <p class="sum-count"><b id="live"></b> <span>підходить моделей за вашими відповідями</span></p>
+      <ul id="given"></ul>
+    </aside>
+    </div>
   </section>
 </Base>
 <script>
@@ -47,6 +54,11 @@ const steps = [
     stack: ['stackers', 'reach-trucks', 'electric-forklifts', 'engine-forklifts'],
     unload: ['electric-forklifts', 'engine-forklifts'],
   };
+  const need = form.querySelector<HTMLElement>('#need')!;
+  const bar = form.querySelector<HTMLElement>('.progress i')!;
+  const live = document.querySelector<HTMLElement>('#live')!;
+  const given = document.querySelector<HTMLElement>('#given')!;
+  const short: Record<string, string> = { work: 'Робота', place: 'Місце', load: 'Вантаж', height: 'Висота', aisle: 'Прохід' };
   let at = 0;
   const answer = (name: string) => form.querySelector<HTMLInputElement>(`[name=${name}]:checked`)?.value ?? '';
   // Для перевезення без підйому висоту не питаємо.
@@ -99,21 +111,43 @@ const steps = [
     );
   };
 
+  // Відповіді поруч із запитаннями: видно, як звужується вибір, і до будь-якої можна повернутися.
+  const showGiven = (steps: HTMLFieldSetElement[]) => {
+    live.textContent = String(matching().length);
+    given.replaceChildren(...steps.map((s, i) => {
+      const li = el('li');
+      const picked = s.querySelector<HTMLInputElement>('input:checked');
+      li.append(el('span', short[s.dataset.step!]));
+      if (picked && i !== at) {
+        const b = el('button', picked.nextElementSibling!.textContent!, { type: 'button', class: 'plain', 'aria-label': `Змінити: ${short[s.dataset.step!]}, ${picked.nextElementSibling!.textContent}` });
+        b.addEventListener('click', () => { at = i; draw(); });
+        li.append(b);
+      } else li.append(el('b', picked ? picked.nextElementSibling!.textContent! : i === at ? 'обираєте зараз' : 'далі', picked ? {} : { class: 'wait' }));
+      return li;
+    }));
+  };
+
   const draw = (move = true) => {
     const steps = path();
+    need.hidden = true;
+    bar.style.transform = `scaleX(${Math.min(at + 1, steps.length) / steps.length})`;
+    showGiven(steps);
     const done = at >= steps.length;
     for (const s of sets) s.hidden = s !== steps[at];
     result.hidden = !done;
     back.hidden = at === 0;
     next.hidden = done;
     next.textContent = at === steps.length - 1 ? 'Показати результат' : 'Далі';
-    next.disabled = !done && !form.querySelector(`[name=${steps[at].dataset.step}]:checked`);
     counter.textContent = done ? 'Готово' : `Запитання ${at + 1} із ${steps.length}`;
     if (done) showResult();
     if (move) (done ? result : steps[at].querySelector<HTMLInputElement>('input:checked') ?? steps[at].querySelector('input'))?.focus({ preventScroll: true });
   };
   form.addEventListener('change', () => draw(false));
-  form.addEventListener('submit', (e) => { e.preventDefault(); if (!next.disabled) { at++; draw(); } });
+  form.addEventListener('submit', (e) => { e.preventDefault(); 
+    if (!path()[at]?.querySelector('input:checked')) { need.hidden = false; path()[at]?.querySelector('input')?.focus(); return; }
+    at++;
+    draw();
+  });
   back.addEventListener('click', () => { at--; draw(); });
   draw(false);
 </script>

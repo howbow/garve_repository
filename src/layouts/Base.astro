@@ -4,13 +4,18 @@ import '../styles/font.css';
 import '@fontsource/michroma/latin-400.css';
 import '../styles/global.css';
 import Logo from '../components/Logo.astro';
+import { categories } from '../data/categories.js';
 import { site } from '../data/site.js';
 const { title, description } = Astro.props;
 const dial = (phone) => phone && `tel:${phone.replace(/[^+\d]/g, '')}`;
 const tel = dial(site.phone);
 const footerPhone = site.phoneFooter || site.phone;
 const path = Astro.url.pathname.replace(/\/?$/, '/');
-const current = (href) => (href === path ? 'page' : undefined);
+// Розділ меню, до якого належить внутрішня сторінка: модель, вид техніки й порівняння це каталог, поради це критерії вибору.
+const parent = /^\/(catalog|compare)\//.test(path) || categories.some((c) => c.path === path) ? '/catalog/'
+  : path.startsWith('/articles/') ? '/articles/'
+  : ['/rishennia/', '/komplektatsiia/'].includes(path) ? '/#advice' : null;
+const current = (href) => (href === path ? 'page' : href === parent ? 'true' : undefined);
 const links = [
   ['/catalog/', 'Каталог'],
   ['/#forklifts', 'Навантажувачі'],
@@ -24,6 +29,12 @@ const links = [
   ['/#faq', 'Запитання'],
   ['/#request', 'Залишити заявку'],
 ];
+// Меню на телефоні: ті самі пункти, зібрані за змістом.
+const menu = [
+  ['Техніка', ['/catalog/', '/#forklifts', '/#warehouse']],
+  ['Допомога з вибором', ['/pidbir/', '/#advice', '/rishennia/', '/komplektatsiia/', '/articles/']],
+  ['Співпраця', ['/#process', '/#faq', '/#request']],
+].map(([name, hrefs]) => [name, hrefs.map((h) => links.find(([href]) => href === h))]);
 ---
 <!doctype html>
 <html lang="uk">
@@ -52,7 +63,8 @@ const links = [
     </header>
     <nav id="menu" popover aria-label="Головне меню">
       <button class="close" type="button" popovertarget="menu" popovertargetaction="hide" aria-label="Закрити меню">×</button>
-      {[['/', 'Головна'], ...links].map(([href, text, short, top = href]) => <a href={top} aria-current={current(href)}>{short ?? text}</a>)}
+      <a href="/" aria-current={current('/')}>Головна</a>
+      {menu.map(([name, items]) => <div role="group" aria-label={name}><p aria-hidden="true">{name}</p>{items.map(([href, text, short, top = href]) => <a href={top} aria-current={current(href)}>{short ?? text}</a>)}</div>)}
       {tel && <a href={tel}>{site.phone}</a>}
     </nav>
     <main id="main"><slot /></main>

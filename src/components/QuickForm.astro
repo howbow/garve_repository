@@ -8,8 +8,8 @@ const comment = `Цікавить модель: ${item.title}`;
   <input type="hidden" name="category" value={item.category} />
   <input type="hidden" name="comment" value={comment} data-base={comment} />
   <div class="pair">
-    <label>Ім'я<input name="name" autocomplete="name" required maxlength="100" /></label>
-    <label>Телефон<input name="phone" type="tel" autocomplete="tel" inputmode="tel" required maxlength="30" placeholder="+380" /></label>
+    <label><span>Ім'я <i class="req" aria-hidden="true">*</i></span><input name="name" autocomplete="name" required maxlength="100" /></label>
+    <label><span>Телефон <i class="req" aria-hidden="true">*</i></span><input name="phone" type="tel" autocomplete="tel" inputmode="tel" required maxlength="30" placeholder="+380" /></label>
   </div>
   <div class="trap" aria-hidden="true"><label>Не заповнюйте це поле<input name="website" tabindex="-1" autocomplete="off" /></label></div>
   <label class="check"><input name="consent" type="checkbox" value="yes" required /><span>Погоджуюся на обробку моїх даних, щоб зі мною зв'язалися щодо заявки</span></label>

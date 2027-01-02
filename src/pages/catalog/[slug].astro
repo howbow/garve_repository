@@ -22,10 +22,13 @@ const offers = offersOf(item.slug);
 <Base title={`${item.title}: характеристики | ${site.name}`} description={`${item.title}, ${cls.name.toLowerCase()}: вантажопідйомність, висота підйому, ширина проходу, габарити, ${item.group === 'forklifts' ? 'шини' : 'колеса'}${item.battery ? ', АКБ, зарядна станція' : ''} та поради для вибору вживаної машини.`}>
   <section class="band product">
     <nav class="crumbs" aria-label="Шлях">
-      <a href="/catalog/">Каталог</a> <span aria-hidden="true">/</span> <a href={`/catalog/?group=${group.slug}`}>{group.name}</a> <span aria-hidden="true">/</span> <a href={category.path}>{category.name}</a> <span aria-hidden="true">/</span> <a href={`${category.path}?brand=${encodeURIComponent(item.brand)}`}>{item.brand}</a>
+      <a href="/catalog/">Каталог</a> <span aria-hidden="true">/</span> <a href={`/catalog/?group=${group.slug}`}>{group.name}</a> <span aria-hidden="true">/</span> <a class="up" href={category.path}>{category.name}</a> <span aria-hidden="true">/</span> <a href={`${category.path}?brand=${encodeURIComponent(item.brand)}`}>{item.brand}</a>
     </nav>
-    <div class="pics"><ModelPicture item={item} large /></div>
-    <div>
+    <div class="side">
+      <div class="pics"><ModelPicture item={item} large /></div>
+      <ul class="key" aria-label="Головне про модель">{specsOf(item).slice(0, 3).map(([k, v]) => <li><b>{v}</b><span>{k}</span></li>)}</ul>
+    </div>
+    <div class="info">
       <h1>{item.title}</h1>
       <p>{cls.text}</p>
       <div class="buy">

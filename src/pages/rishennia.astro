@@ -14,8 +14,8 @@ const spec = (slug, name) => kind(slug).specs.find(([k]) => k === name)[1];
 const rows = groups.flatMap((g) => tasks[g.slug]).map((t) => [t.title, t.short, spec(t.slug, 'Вантажопідйомність'), spec(t.slug, 'Висота підйому'), spec(t.slug, 'Ширина проходу')]);
 ---
 <Base title={`Яка техніка для якої задачі | ${site.name}`} description="Навантажувачі та складська техніка для майданчика, фур і контейнерів, високих стелажів, невеликого й холодильного складу: що підходить і що виміряти.">
-  <GuideHead id="tasks" />
-  <section class="band">
+  <GuideHead id="tasks" jump={[['short', 'Коротка таблиця'], ...groups.map((g) => [g.slug, g.name])]} />
+  <section class="band" id="short">
     <h2 class="sub first">Коротко: задача й техніка</h2>
     <Table label="Задачі й техніка для них" head={['Задача', 'Зазвичай підходить', 'Вантажопідйомність', 'Висота підйому', 'Ширина проходу']} rows={rows} />
     <p class="foot-note">Діапазони орієнтовні, для основного виду техніки в рядку. Прохід вказано для європалети 800 × 1200 мм.</p>

@@ -6,12 +6,17 @@ import { site } from '../data/site.js';
   <section class="band page-head">
     <nav class="crumbs" aria-label="Шлях"><a href="/catalog/">Каталог</a></nav>
     <h1>Порівняння моделей</h1>
-    <p id="hint">Натисніть «Порівняти» на картках у каталозі: тут з'являться до трьох моделей.</p>
+    <p id="hint">Характеристики до трьох моделей поруч.</p>
   </section>
   <section class="band results">
     <label class="check" id="only" hidden><input type="checkbox" /><span>Показати лише відмінності</span></label>
     <table class="compare" id="table" hidden></table>
-    <p class="act"><a class="btn line more" href="/catalog/">До каталогу</a></p>
+    <ol class="howto" id="howto">
+      <li><b>1</b><div><h2>Відкрийте каталог</h2><p>Вкажіть вагу, висоту або прохід, щоб лишилися доречні моделі.</p></div></li>
+      <li><b>2</b><div><h2>Натисніть «Порівняти»</h2><p>Кнопка є на картці та на сторінці моделі. Можна вибрати до трьох.</p></div></li>
+      <li><b>3</b><div><h2>Перегляньте відмінності</h2><p>Характеристики стануть поруч, а різні значення буде виділено.</p></div></li>
+    </ol>
+    <p class="act after"><a class="btn line more" id="to-catalog" href="/catalog/">До каталогу</a></p>
   </section>
 </Base>
 <script>
@@ -38,6 +43,9 @@ import { site } from '../data/site.js';
     slugs = items.map((m) => m.slug);
     history.replaceState(null, '', slugs.length ? `?m=${slugs.join(',')}` : location.pathname);
     table.hidden = !items.length;
+    document.querySelector<HTMLElement>('#howto')!.hidden = items.length > 0;
+    document.querySelector('#to-catalog')!.className = items.length ? 'btn line more' : 'btn';
+    document.querySelector('#to-catalog')!.textContent = items.length ? 'До каталогу' : 'Вибрати моделі в каталозі';
     only.hidden = items.length < 2;
     document.querySelector<HTMLElement>('#hint')!.hidden = items.length > 1;
     if (!items.length) return;
